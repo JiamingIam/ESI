@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://rw-app.example https://rw-doc.example; img-src 'self' https://rw-app.example https://rw-doc.example data: blob:; style-src 'self' 'unsafe-inline' https://rw-app.example; font-src 'self' data: https://rw-app.example; script-src 'self' https://rw-app.example; connect-src https://rw-doc.example; frame-src 'none'; object-src 'none'">
+<title>ESI - Editor Supporting Information</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://rw-app.example/app.css">
+<base id="base" href="https://rw-doc.example/">
+</head>
+<body>
+<div id="rw-toast" class="rw-toast" hidden></div>
+<div id="rw-drophint"></div>
+<main id="project-home" aria-labelledby="project-home-title" hidden>
+  <h1 id="project-home-title" data-home-text="home_title"></h1>
+  <div class="rw-home-actions">
+    <button type="button" data-command="newProject" data-home-text="home_blank"></button>
+    <button type="button" data-command="openProject" data-home-text="home_open"></button>
+    <button type="button" data-command="newOutline" data-home-text="home_outline"></button>
+  </div>
+  <section aria-labelledby="recent-title">
+    <h2 id="recent-title" data-home-text="home_recent"></h2>
+    <p id="recent-empty" data-home-text="home_empty"></p>
+    <ul id="recent-documents"></ul>
+  </section>
+</main>
+<div id="editor"></div>
+<script src="https://rw-app.example/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'">
+<title>ESI Editor Preview</title>
+<link rel="icon" href="data:,">
+<style>/* EDITOR_CSS */</style>
+<style>
+  body { padding-top: 42px; }
+  .rw-toolbar { top: 42px; }
+  .preview-bar { position: fixed; inset: 0 0 auto; height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #f2f5fa; color: #26394c; border-bottom: 1px solid #cad4df; z-index: 500; font: 14px system-ui, sans-serif; }
+  .preview-bar button { background: white; color: inherit; border: 1px solid #a7b7c9; border-radius: 5px; padding: 4px 9px; cursor: pointer; }
+  .preview-bar output { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-tb="export"], [data-tb="settings"], #rw-drophint { display: none !important; }
+</style>
+</head>
+<body>
+<header class="preview-bar">
+  <strong>ESI Preview</strong>
+  <button id="open-markdown" type="button" disabled>Open Markdown</button>
+  <button id="save-markdown" type="button" disabled>Download Markdown</button>
+  <input id="markdown-file" type="file" accept=".md,.markdown,text/markdown" hidden>
+  <output id="file-status">Loading…</output>
+</header>
+<div id="rw-toast" class="rw-toast" hidden></div>
+<div id="rw-drophint"></div>
+<div id="editor"></div>
+<script>/* EDITOR_JS */</script>
+<script>/* PREVIEW_JS */</script>
+</body>
+</html>
