@@ -488,3 +488,5 @@ body.rw-has-comments .milkdown .ProseMirror { padding-right: 284px !important; }
 .rw-set-body { min-height: 0; }
 .rw-dialog { box-sizing: border-box; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; }
 .rw-rename-series { display: grid; gap: 4px; margin-top: 10px; font-size: 13px; color: #495a6d; }
+.rw-paste-width {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rw-paste-width input {width:90px;padding:6px;border:1px solid #cbd5e1;border-radius:5px;font:inherit}

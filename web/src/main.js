@@ -34,6 +34,8 @@ import { stylesFrom, applyStylesCss, sameStyles } from "./styles.js";
 import { tableBorders, tableInfo, tableCommand, insertTable, presetOf, tableCaptionSide } from "./tables.js";
 import { OBJ_CHAR, inlineText, parseCaption, cleanSeries, commonSeries, configureSeries, distinctSeries, wordSequence } from "./captions.js";
 import "./rw.css";
+import { compoundArchive } from "./compound-archive.js";
+import { sendDroppedFiles } from "./file-drop.js";
 
 const host = window.chrome && window.chrome.webview ? window.chrome.webview : null;
 const outbox = [];   // messages sent while testing without a host (read by the test harness)
@@ -45,6 +47,9 @@ function send(msg) {
 // ---------------- texts (Chinese / English) ----------------
 const TEXT = {
   zh: {
+    set_tab_figures: "图片", paste_width: "ChemDraw 粘贴到正文的默认宽度", paste_width_hint: "占正文宽度的百分比（5–100%）。对接下来粘贴的结构和反应图生效。",
+    paste_width_save: "保存默认宽度", paste_width_saved: "已保存 ChemDraw 粘贴宽度",
+    menu_compound_archive: "查看结构档案 (Ctrl + Alt)",
     shift_typing: "在编辑器内，这组 Shift 按键现在会执行命令。",
     set_tab_custom: "自定义界面", cmd_customize: "自定义界面", custom_this: "自定义此菜单…", custom_format: "文字格式",
     custom_reset: "恢复默认布局", custom_add: "添加功能…", custom_up: "上移", custom_down: "下移", custom_hide: "移出此处",
@@ -179,6 +184,9 @@ const TEXT = {
     formula_auto_on: "输入时自动识别化学式：开", formula_auto_off: "输入时自动识别化学式：关",
   },
   en: {
+    set_tab_figures: "Figures", paste_width: "Default width for ChemDraw pastes", paste_width_hint: "Percentage of manuscript text width (5–100%). Applies to newly pasted structures and reaction schemes.",
+    paste_width_save: "Save default width", paste_width_saved: "ChemDraw paste width saved",
+    menu_compound_archive: "Inspect compound records (Ctrl + Alt)",
     shift_typing: "In the editor, this Shift combination now runs the command.",
     set_tab_custom: "Customize", cmd_customize: "Customize interface", custom_this: "Customize this menu…", custom_format: "Text formatting",
     custom_reset: "Restore default layout", custom_add: "Add a command…", custom_up: "Move up", custom_down: "Move down", custom_hide: "Remove from here",
@@ -320,6 +328,22 @@ function T(k) { return TEXT[language.value][k] || TEXT.en[k] || k; }
 const meta = new Map();       // object id -> { id, src, v, pages, kind }
 const versions = new Map();   // normalized preview path -> version token
 const views = new Set();      // live figure views
+const compounds = compoundArchive({
+  send, gen: () => docGen, zh: () => language.value === "zh", editable: () => !!edView(),
+  openInTools: host ? selection => send({type:"archiveNavigate",gen:docGen,...selection}) : null,
+  meta: id => meta.get(id), remember: o => rememberObjects([o]), notice: msg => toast(msg, "error"),
+  caption: id => {
+    const view = edView(), group = view && figureGroups(view.state.doc).find(g => g.id === id);
+    return group ? (group.c?.label || meta.get(id)?.caption || "Figure") : "";
+  }
+});
+let archiveWatching = false, lastArchiveLabels = "";
+function publishArchiveLabels(force=false) {
+  const view=edView(); if(!archiveWatching || !view)return;
+  const labels=Object.fromEntries(figureGroups(view.state.doc).map(g=>[g.id,g.c?.label||meta.get(g.id)?.caption||"Figure"]));
+  const serialized=JSON.stringify(labels);
+  if(force || lastArchiveLabels!==serialized){lastArchiveLabels=serialized;send({type:"archiveLabels",gen:docGen,labels});}
+}
 let editingId = "";
 
 function objectIdOf(title) { const t = String(title || ""); return t.startsWith("rw:") ? t.slice(3).trim() : ""; }
@@ -391,6 +415,10 @@ const figureView = $view(imageSchema.node, () => (node, view, getPos) => {
   views.add(entry);
   dom.addEventListener("dblclick", (e) => {
     e.preventDefault(); e.stopPropagation();
+    if (e.ctrlKey && e.altKey && ["Image","ChemDraw"].includes(meta.get(entry.id)?.kind)) {
+      compounds.pick(entry.id, dom);
+      return;
+    }
     openedId = entry.id;
     // the next figure from the desktop program goes after the one being edited
     try { const p = typeof getPos === "function" ? getPos() : null; if (p != null) setInsertPoint(view, p + cur.nodeSize); } catch (_) { }
@@ -1212,6 +1240,22 @@ function lineAboveFigure(view, text) {
   return true;
 }
 const figureGuard = $prose(() => new Plugin({
+  filterTransaction(tr) {
+    // Converting a selected drawing to a code block discards its inline object.
+    // Check the affected range so genuine code, ordinary typing and deliberate figure deletion keep working.
+    for(let i=0;i<tr.steps.length;i++){
+      const step=tr.steps[i];if(!step.slice || step.from==null || step.to<=step.from)continue;
+      let code=false;step.slice.content.descendants(n=>{if(n.type.name==="code_block")code=true;return !code;});
+      if(!code)continue;
+      let removed=false;tr.docs[i].nodesBetween(step.from,step.to,n=>{
+        const id=n.type.name==="image"&&objectIdOf(n.attrs.title);
+        if(id&&!docHasObject(tr.doc,id))removed=true;
+        return !removed;
+      });
+      if(removed)return false;
+    }
+    return true;
+  },
   props: {
     handleKeyDown(view, e) {
       const f = selectedFigure(view.state);
@@ -1789,6 +1833,7 @@ document.addEventListener("keydown", (e) => {
 // Clipboard content that is only a picture/file (for example a Mnova or ChemDraw copy reached through the
 // right-click menu): let the desktop program decide (it embeds Mnova / ChemDraw objects).
 document.addEventListener("paste", (e) => {
+  if (compounds.visible()) return;
   const dt = e.clipboardData; if (!dt) return;
   const types = Array.from(dt.types || []);
   if (types.includes("Files") && !types.includes("text/plain") && !types.includes("text/html")) {
@@ -1811,7 +1856,7 @@ document.addEventListener("dragover", (e) => {
   if (!draggingFiles(e)) return;
   e.preventDefault();
   e.dataTransfer.dropEffect = "copy";
-  showDragHint(true);
+  showDragHint(!compounds.visible());
 }, true);
 function editorView() { try { return crepe ? crepe.editor.ctx.get(editorViewCtx) : null; } catch (_) { return null; } }
 // The new figure goes where the data was dropped: put the cursor there now (the figure follows a few seconds later).
@@ -1830,24 +1875,12 @@ document.addEventListener("drop", (e) => {
   if (!draggingFiles(e)) return;
   e.preventDefault(); e.stopPropagation();
   showDragHint(false);
-  placeCursorAt(e.clientX, e.clientY);
-  const items = Array.from(e.dataTransfer.items || []).filter((i) => i.kind === "file");
-  const files = Array.from(e.dataTransfer.files || []);
-  const handles = items.map((i) => (i.getAsFileSystemHandle ? i.getAsFileSystemHandle().catch(() => null) : Promise.resolve(null)));
-  Promise.all(handles).then((hs) => {
-    const objs = hs.filter(Boolean);
-    const names = files.map((f) => f.name);
-    if (!host || !host.postMessageWithAdditionalObjects) { send({ type: "drop", via: "none", names }); return; }
-    // Folders only come through as handles; files come both ways. Send both (the program removes doubles);
-    // if this runtime refuses the mix, send what it takes.
-    const tries = [["handles+files", objs.concat(files)], ["handles", objs], ["files", files]];
-    for (const [via, list] of tries) {
-      if (!list.length) continue;
-      try { host.postMessageWithAdditionalObjects(JSON.stringify({ type: "drop", via, names, count: list.length }), list); return; }
-      catch (err) { send({ type: "log", text: "drop: sending " + via + " failed: " + (err && err.message || err) }); }
-    }
-    send({ type: "drop", via: "nothing", names });
-  });
+  const drop = {type:"drop",gen:docGen};
+  if (compounds.visible()) {
+    drop.archiveRun = compounds.dropTarget();
+    if (!drop.archiveRun) { toast(language.value === "zh" ? "请先选择一次测量。" : "Select a measurement first.", "info"); return; }
+  } else placeCursorAt(e.clientX, e.clientY);
+  sendDroppedFiles(e.dataTransfer,drop,host,send);
 }, true);
 
 // ---------------- right-click: a figure's file name by hand (Jenny, 2026-11-15) ----------------
@@ -2033,6 +2066,10 @@ function figureMenu(id, x, y) {
   const view = editorView();
   const g = view ? figureGroups(view.state.doc).find((h) => h.id === id) : null;
   const items = [];
+  if (m.kind === "ChemDraw" || m.kind === "Image") items.push({id:"compound-archive",
+    label:T("menu_compound_archive"),
+    run:()=>compounds.pick(id,document.querySelector('.rw-figure[data-rw-id="'+CSS.escape(id)+'"]'))});
+  if (m.kind === "ChemDraw") items.push({id:"paste-default",label:T("paste_width")+"…",run:()=>showSettings("figures")});
   if (namesEnabled) {
     const mode = nameMode(id);
     items.push({ head: T("filename").replace("{name}", m.name || T("no_name")) + " · " + T(nameModeLabel(id)) });
@@ -2687,6 +2724,10 @@ function exportModel(flush = true) {
 // ---------------- toolbar, keys and page (D24) ----------------
 function callCmd(key, payload) {
   if (!crepe || crepe.readonly) return false;
+  if(key===createCodeBlockCommand.key){
+    const view=editorView(), figure=selectedFigure(view.state);
+    if(figure)caretAfterFigure(view,figure.pos);
+  }
   try { return crepe.editor.action(callCommand(key, payload)); }
   catch (e) { send({ type: "log", text: "command " + key + ": " + (e && e.message || e) }); return false; }
 }
@@ -2907,6 +2948,11 @@ function showSettings(tab, styleKey) {
   setNumberSeries(distinctSeries([...manuscriptSeries(), ...savedNumberCommands()]));
   openSettings({
     T, saveShortcuts: saveEditorSettings,
+    pasteWidth: () => {
+      const width = Number(editorSettings.chemDrawPasteWidth);
+      return width >= 5 && width <= 100 ? width : 10;
+    },
+    setPasteWidth: width => { editorSettings.chemDrawPasteWidth = width; saveEditorSettings(); toast(T("paste_width_saved"), "info"); },
     catalog: layoutCatalog, preference, setPreference,
     styles: () => docStyles, setStyles: (s) => setDocStyles(s, true),
     setDefaultStyles: (s) => { editorSettings = { ...editorSettings, defaultStyles: stylesFrom(s) }; send({ type: "editorSettings", settings: editorSettings }); toast(T("sty_default_saved"), "info"); },
@@ -3046,6 +3092,8 @@ function setLanguage(value) {
 }
 
 async function load(markdown, opts) {
+  archiveWatching=false; lastArchiveLabels="";
+  compounds.reset();
   closeFind(false);
   preparedCopies = null; pendingCopy = null; wordDraftLocked = false;
   deferredObjectFiles.length = 0;
@@ -3124,6 +3172,7 @@ function flushChanged(explicitSave = false) {
   if (explicitSave || md !== lastSent) {
     lastSent = md;
     send({ type: "changed", markdown: md, gen: docGen, captions: figureCaptions(), explicitSave });
+    publishArchiveLabels();
   }
   return md;
 }
@@ -3179,6 +3228,15 @@ async function convertWebp(m) {
 function handle(m) {
   if (!m || typeof m !== "object") return;
   switch (m.type) {
+    case "archiveReply": compounds.reply(m); break;
+    case "archiveDropped": if (m.gen === docGen) compounds.dropped(m); break;
+    case "watchArchive": if(m.gen===docGen){archiveWatching=true;publishArchiveLabels(true);} break;
+    case "focusManuscript": edView()?.focus(); break;
+    case "saveManuscript": flushChanged(true); break;
+    case "openArchive": if (edView()) {if(host)send({type:"archiveNavigate",gen:docGen});else compounds.open();} break;
+    case "insertArchiveFigure":
+      if (m.gen === docGen && edView() && !figureGroups(edView().state.doc).some(g => g.id === m.objects?.[0]?.id)) insertFigure(m.markdown, m.objects);
+      break;
     case "load": load(m.markdown || "", m); break;
     case "insertFigure": insertFigure(m.markdown || "", m.objects); break;
     case "preview":

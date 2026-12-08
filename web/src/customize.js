@@ -6,7 +6,7 @@ const textRows = {
   clear: "cmd_clear", link: "cmd_link", comment: "cmd_comment", cut: "menu_cut", copy: "menu_copy", paste: "menu_paste",
 };
 export const menuRows = {
-  figureMenu: { "show-below": "menu_show_below", "show-above": "menu_show_above", "use-copied": "name_copied",
+  figureMenu: { "compound-archive": "menu_compound_archive", "paste-default": "paste_width", "show-below": "menu_show_below", "show-above": "menu_show_above", "use-copied": "name_copied",
     rename: "menu_rename", follow: "menu_follow", series: "caption_series", layout: "menu_layout",
     "overlay-up": "menu_overlay_up", "overlay-down": "menu_overlay_down", sizes: "menu_size", "size-custom": "size_custom",
     "copy-figure": "menu_copy_figure", "cut-figure": "menu_cut_figure", "delete-figure": "menu_delete_figure", reveal: "menu_reveal", edit: "menu_edit" },

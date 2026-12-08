@@ -25,6 +25,7 @@ namespace ResearchWorkspace
         readonly Label editorStartup;
         readonly MenuStrip menu;
         readonly ToolStripMenuItem mHome;
+        readonly ToolStripMenuItem mArchive = new ToolStripMenuItem();
         readonly ToolStripMenuItem mFile, mNew, mNewOutline, mOpen, mImport, mRescue, mExportWord, mExportPdf, mImportWord, mPageSetup, mShowFolder, mRevealWord, mExit, mView, mLang, mLangAuto, mLangZh, mLangEn, mSettings, mHelp, mAbout, mLogs;
 #if DEBUG
         readonly ToolStripMenuItem mDevTools, mCrash;
@@ -45,6 +46,7 @@ namespace ResearchWorkspace
         string editorSaved;          // the editor's Markdown that is known to be in the file
         int docGen;                  // generation of the text in the editor (stale "changed" messages are ignored)
         bool editorLoaded, pageReady, busy, closing;
+        bool archiveVisible;
         bool closeWhenIdle, closeReady;
         bool leavingProject, wordCopyPending;
         Task wordCopyJob;
@@ -87,6 +89,8 @@ namespace ResearchWorkspace
             dock = new AppDock(this);
             dock.DoneClicked += delegate { FinishWhenFree("done button", 0); };
             dock.DockedAppsChanged += ApplySplit;
+            dock.ArchiveRequested += delegate { ShowArchiveTool(null); };
+            dock.ArchiveHidden += delegate { if (archiveHost != null) archiveHost.View.Visible = false; };
             editor = new EditorHost();
             editor.Message += OnEditorMessage;
             editor.Failed += OnEditorFailed;
@@ -119,7 +123,8 @@ namespace ResearchWorkspace
             mLang.DropDownItems.AddRange(new ToolStripItem[] { mLangAuto, mLangZh, mLangEn });
             // styles, keyboard shortcuts and chemical formulas (D27): the settings dialog in the document
             mSettings = new ToolStripMenuItem(); mSettings.Click += delegate { if (pageReady) { Dictionary<string, object> sm = EditorHost.Msg("openSettings"); editor.Post(sm); } };
-            mView.DropDownItems.AddRange(new ToolStripItem[] { layoutMenu, mSettings, mLang });
+            mArchive.Click += delegate { ShowArchiveTool(null); };
+            mView.DropDownItems.AddRange(new ToolStripItem[] { layoutMenu, mArchive, mSettings, mLang });
             layoutMenu.DropDownOpening += delegate { PopulateLayouts(); };
 #if DEBUG
             mDevTools = new ToolStripMenuItem(); mDevTools.Click += delegate { editor.OpenDevTools(); };
@@ -243,6 +248,8 @@ namespace ResearchWorkspace
             mLangAuto.Text = Strings.T("lang_auto"); mLangZh.Text = Strings.T("lang_zh"); mLangEn.Text = Strings.T("lang_en");
             mLangAuto.Checked = Settings.Current.Language == "auto"; mLangZh.Checked = Settings.Current.Language == "zh"; mLangEn.Checked = Settings.Current.Language == "en";
             mSettings.Text = Strings.T("menu_settings");
+            mArchive.Text = Strings.Lang == "zh" ? "化合物结构目录" : "Compound archive";
+            mArchive.Enabled = project != null;
 #if DEBUG
             mDevTools.Text = Strings.T("menu_devtools"); mCrash.Text = Strings.T("menu_crash");
 #endif
@@ -320,7 +327,9 @@ namespace ResearchWorkspace
         {
             Dictionary<string, object> m = EditorHost.Msg("preview");
             m["id"] = o.Info.Id; m["src"] = o.Info.PreviewSrc; m["v"] = o.Info.Version; m["pages"] = o.Info.PageCount; m["kind"] = o.Info.Kind;
+            m["gen"] = docGen; m["file"] = o.Info.NativeLink;
             editor.Post(m);
+            if (archiveReady && archiveGeneration==docGen) archiveHost.Post(m);
         }
 
         void PostObjectState(string id, string state)
@@ -459,6 +468,7 @@ namespace ResearchWorkspace
 
         void LoadDocumentIntoEditor(string markdown)
         {
+            archiveVisible = false;
             if (!pageReady) return;   // the page asks again when it is ready
             if (markdown == null)
             {
@@ -467,6 +477,7 @@ namespace ResearchWorkspace
                 return;
             }
             docGen++;
+            ResetArchiveTool();
             ResetWordCopy();
             editorLoaded = false; editorSaved = null;
             Dictionary<string, object> m = EditorHost.Msg("load");
@@ -485,6 +496,7 @@ namespace ResearchWorkspace
         {
             if (!pageReady) return;
             docGen++;
+            ResetArchiveTool();
             ResetWordCopy();
             editorLoaded = false;
             Dictionary<string, object> m = EditorHost.Msg("load");
@@ -671,7 +683,11 @@ namespace ResearchWorkspace
                 if (model == null) throw new OperationCanceledException();
                 string hash = proj.ReadKnownDiskVersion().Hash;
                 RwProject snapshot = proj.SnapshotForExport();
-                var writer = new DocxWriter(snapshot, model, true) { ExportId = Guid.NewGuid().ToString("N"), RequireReadableStorage = true };
+                // Caption values are already saved, and the writer marks contents fields dirty individually.
+                // Asking Word to refresh every field on opening can disrupt documents with embedded ChemDraw objects.
+                var writer = new DocxWriter(snapshot, model, true) {
+                    ExportId = Guid.NewGuid().ToString("N"), RequireReadableStorage = true, AskWordToUpdateFields = false
+                };
                 await writer.PrepareWebpPictures(editor.ConvertWebpToPng);
                 cancel.Token.ThrowIfCancellationRequested();
                 string target = await Task.Run(() => WordCompanion.Write(snapshot, writer, markdown, hash, cancel.Token, allowLockedAlternate));
@@ -1001,7 +1017,10 @@ namespace ResearchWorkspace
         {
             Dictionary<string, object> m = EditorHost.Msg("preview");
             m["id"] = o.Id; m["src"] = o.PreviewSrc; m["v"] = o.Version + "." + Environment.TickCount; m["pages"] = o.PageCount; m["kind"] = o.Kind;
+            m["gen"] = docGen;
             editor.Post(m);
+            m["file"] = o.NativeLink;
+            if (archiveReady && archiveGeneration == docGen) archiveHost.Post(m);
             QueueWordCopy();
         }
 
@@ -1011,6 +1030,18 @@ namespace ResearchWorkspace
             string type = Json.Str(m, "type");
             switch (type)
             {
+                case "archiveSurface":
+                    if (Json.Int(m, "gen") == docGen) archiveVisible = Json.Str(m, "visible") == "True";
+                    break;
+                case "archiveNavigate":
+                    if (Json.Int(m, "gen") == docGen) ShowArchiveTool(m);
+                    break;
+                case "archiveLabels":
+                    if (archiveReady && Json.Int(m, "gen") == docGen) archiveHost.Post(m);
+                    break;
+                case "archive":
+                    BeginInvoke((Action)delegate { HandleArchive(m); });
+                    break;
                 case "ready":
                     pageReady = true;
                     if (pendingProject != null) { string p = pendingProject; pendingProject = null; OpenProject(p); }
@@ -1736,6 +1767,7 @@ namespace ResearchWorkspace
         // Ctrl+V / Shift+Insert in the editor: only Mnova / ChemDraw objects are handled here; anything else goes to the page.
         bool ClipboardPasteHook()
         {
+            if (archiveVisible) return false;
             AppAdapter app = ClipboardObjectApp();
             if (app != null) { BeginInvoke(new Action(delegate { PasteFromClipboard("Ctrl+V"); })); return true; }
             // a picture alone (for example a screenshot) becomes a picture figure with its own file (D22)
@@ -1780,6 +1812,12 @@ namespace ResearchWorkspace
             if (app == null) { SetStatus(Strings.T("status_paste_not_object")); return; }
             ComTypes.IDataObject data;
             if (Native.OleGetClipboard(out data) != 0 || data == null) return;
+            try { PasteObjectData(app, data, reason); }
+            finally { Marshal.ReleaseComObject(data); }
+        }
+
+        void PasteObjectData(AppAdapter app, ComTypes.IDataObject data, string reason)
+        {
             busy = true;
             ObjectInfo info = null;
             try
@@ -1812,7 +1850,7 @@ namespace ResearchWorkspace
                 if (a != null) a.AfterPaste(info);
                 project.WriteObjectList();
                 Dictionary<string, object> m = EditorHost.Msg("insertFigure");
-                m["markdown"] = info.FigureMarkdown(widthPct: info.Kind == "ChemDraw" ? 10 : 0);
+                m["markdown"] = info.FigureMarkdown(widthPct: info.Kind == "ChemDraw" ? Settings.Current.ChemDrawPasteWidth : 0);
                 m["objects"] = new object[] { info.ToEditorMeta() };
                 editor.Post(m);
                 Log.Write("paste (" + reason + "): " + info.Caption + " (" + info.Kind + ", " + info.PageCount + " page(s)) in " + sw.ElapsedMilliseconds + " ms -> " + info.DirName);
@@ -1827,18 +1865,18 @@ namespace ResearchWorkspace
                 if (info != null) RemoveFailedObject(info);
                 Box(Strings.F("dlg_paste_failed", ex.Message), Program.ShortName);
             }
-            finally { Marshal.ReleaseComObject(data); busy = false; }
+            finally { busy = false; }
         }
 
         // ---------------- editing a figure on the left ----------------
         void OpenObject(string id, string src) { OpenObject(id, src, 0); }
 
-        async void OpenObject(string id, string src, int attempt)
+        async void OpenObject(string id, string src, int attempt, HashSet<int> atoms = null)
         {
             if (leavingProject || closing) return;
             if (busy)
             {
-                if (attempt < 16) Later(250, delegate { OpenObject(id, src, attempt + 1); });
+                if (attempt < 16) Later(250, delegate { OpenObject(id, src, attempt + 1, atoms); });
                 else SetStatus(Strings.T("status_busy"));
                 return;
             }
@@ -1857,6 +1895,7 @@ namespace ResearchWorkspace
             {
                 if (activeApp is DrawingAdapter) active.DoVerb(Native.OLEIVERB_OPEN);
                 else dock.ShowApp(activeApp, false);
+                if (atoms != null) SelectArchiveAtoms(active,atoms);
                 return;
             }
             AppAdapter app = AppAdapter.ForKind(info.Kind);
@@ -1873,6 +1912,7 @@ namespace ResearchWorkspace
                 using (new AppAdapter.EditorForeground(activeApp))
                     if (!FinishActiveCore("another figure opened")) return;
                 if (!File.Exists(info.OlePath)) { Box(Strings.F("dlg_obj_missing", info.OlePath), Program.ShortName); return; }
+                if (!externalDrawing) dock.SelectArchive(false);
                 if (Settings.Current.WorkspaceLayout == "focus")
                 {
                     toolsWhileWriting = true;
@@ -1904,6 +1944,7 @@ namespace ResearchWorkspace
                     OleObject.CheckResult(hr, "DoVerb");
                     if (!externalDrawing && !dock.IsPinned(app)) dock.ShowApp(app, false, false);
                     app.AfterOpen(opening);
+                    if (atoms != null) SelectArchiveAtoms(opening,atoms);
                     if (app.ArrangesPanels) dock.ArrangePanels(app);
                 }
                 PostObjectState(info.Id, "editing");
@@ -2093,7 +2134,7 @@ namespace ResearchWorkspace
         // Decision D21 (M2): NMR data dropped on the DOCUMENT becomes a figure at the drop point. A copy of the data is
         // kept in data\ (verified, read-only), Mnova makes the figure without showing anything, double-click edits
         // it in Mnova. Data dropped on Mnova on the left stays plain Mnova (copy it there, paste it here).
-        void OnDrop(Dictionary<string, object> m, CoreWebView2WebMessageReceivedEventArgs e)
+        void OnDrop(Dictionary<string, object> m, CoreWebView2WebMessageReceivedEventArgs e, EditorHost source = null)
         {
             List<string> paths = new List<string>();
             int count = 0;
@@ -2142,6 +2183,12 @@ namespace ResearchWorkspace
             catch (Exception ex) { Log.Write("drop: could not read the dropped items: " + ex.Message); }
             Log.Write("drop (" + Json.Str(m, "via") + ", " + count + " object(s): " + string.Join(", ", kinds.ToArray()) + "): " + paths.Count + " path(s): " + string.Join(" | ", paths.ToArray()));
             if (paths.Count == 0) { Toast(Strings.T("status_drop_nothing"), "error"); SetStatus(Strings.T("status_drop_nothing")); return; }
+            if (m.ContainsKey("archiveRun"))
+            {
+                m["action"] = "attachDrop"; m["run"] = Json.Str(m, "archiveRun");
+                BeginInvoke((Action)delegate { HandleArchive(m, paths, source); });
+                return;
+            }
             BeginInvoke(new Action(delegate { MakeFigures(paths, "drop"); }));
         }
 
@@ -2236,7 +2283,7 @@ namespace ResearchWorkspace
         // One dataset (or .mnova file) -> one new Mnova figure inserted at the cursor. Null when it did not work.
         // Format 2: the raw data copy is FID-NMR-<project>\<original name>, the Mnova file MNOVA-NMR-<project>\<original
         // name>.mnova, the caption (= the figure's name) the original name; changing the caption renames both.
-        ObjectInfo MakeMnovaFigure(MnovaAdapter mnova, string dataset, string label)
+        ObjectInfo MakeMnovaFigure(MnovaAdapter mnova, string dataset, string label, bool insert = true)
         {
             Stopwatch sw = Stopwatch.StartNew();
             ObjectInfo info = null;
@@ -2306,10 +2353,13 @@ namespace ResearchWorkspace
                 info.Save();
                 project.AddObject(info);
                 project.WriteObjectList();
-                Dictionary<string, object> m = EditorHost.Msg("insertFigure");
-                m["markdown"] = info.FigureMarkdown(ObjectInfo.EscapeMd(orig)); m["objects"] = new object[] { info.ToEditorMeta() };
-                editor.Post(m);
-                if (isMnovaFile)
+                if (insert)
+                {
+                    Dictionary<string, object> m = EditorHost.Msg("insertFigure");
+                    m["markdown"] = info.FigureMarkdown(ObjectInfo.EscapeMd(orig)); m["objects"] = new object[] { info.ToEditorMeta() };
+                    editor.Post(m);
+                }
+                if (isMnovaFile && insert)
                 {
                     // like a paste: keep the raw data its spectra came from, if it is on this computer
                     info.DataFound.AddRange(fi.DataFiles);
@@ -2339,7 +2389,7 @@ namespace ResearchWorkspace
 
         // A picture file dropped on the document (D22): the original is kept as IMAGE-<project>\ORIGINAL-IMAGE-<project>\
         // <original name>.<ext>; the caption is its name ("<name>-<original name>.<ext>" after a rename).
-        ObjectInfo MakePictureFigure(string path)
+        ObjectInfo MakePictureFigure(string path, bool insert = true)
         {
             ObjectInfo info = null;
             try
@@ -2351,7 +2401,7 @@ namespace ResearchWorkspace
                 info.Source = path;
                 if (project.V2) info.Name = Naming.Sanitize(orig);
                 StorePicture(info, NativeSync.ReadFileShared(path), Path.GetExtension(path).ToLowerInvariant(), Naming.WithOriginal(info.Name, orig));
-                InsertNewFigure(info, ObjectInfo.EscapeMd(orig), "picture " + path);
+                InsertNewFigure(info, ObjectInfo.EscapeMd(orig), "picture " + path, insert);
                 return info;
             }
             catch (Exception ex)
@@ -2475,7 +2525,7 @@ namespace ResearchWorkspace
             return MakeDrawingFigure(path, "ChemDraw");
         }
 
-        ObjectInfo MakeDrawingFigure(string path, string kind)
+        ObjectInfo MakeDrawingFigure(string path, string kind, bool insert = true)
         {
             ObjectInfo info = null;
             try
@@ -2513,7 +2563,7 @@ namespace ResearchWorkspace
                 }
                 finally { o.Release(); }
                 if (string.IsNullOrEmpty(info.PreviewSha1)) throw new IOException(Strings.F("status_preview_write_failed", info.Caption));
-                InsertNewFigure(info, ObjectInfo.EscapeMd(orig), kind + " file " + path);
+                InsertNewFigure(info, ObjectInfo.EscapeMd(orig), kind + " file " + path, insert);
                 return info;
             }
             catch (Exception ex)
@@ -2525,12 +2575,13 @@ namespace ResearchWorkspace
             }
         }
 
-        void InsertNewFigure(ObjectInfo info, string captionText, string what)
+        void InsertNewFigure(ObjectInfo info, string captionText, string what, bool insert = true)
         {
             info.Touch("ESI (" + what + ")");
             info.Save();
             project.AddObject(info);
             project.WriteObjectList();
+            if (!insert) return;
             Dictionary<string, object> m = EditorHost.Msg("insertFigure");
             m["markdown"] = info.FigureMarkdown(captionText); m["objects"] = new object[] { info.ToEditorMeta() };
             editor.Post(m);
@@ -2829,6 +2880,8 @@ namespace ResearchWorkspace
             Dictionary<string, object> m = EditorHost.Msg("objectFile");
             m["id"] = o.Id; m["file"] = o.NativeLink; m["name"] = o.Name; m["fixed"] = o.NameFixed;
             editor.Post(m);
+            m["gen"]=docGen;
+            if(archiveReady && archiveGeneration==docGen)archiveHost.Post(m);
         }
 
         // Mnova keeps a hidden document for every figure it drew or rebuilt for us ("ESI - rw-make <id>"). They are NOT
@@ -2888,6 +2941,7 @@ namespace ResearchWorkspace
             var message = EditorHost.Msg("lang");
             message["lang"] = Strings.Lang;
             editor.Post(message);
+            if (archiveReady) archiveHost.Post(message);
         }
 
         // ---------------- window ----------------

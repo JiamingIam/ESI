@@ -24,11 +24,15 @@ namespace ResearchWorkspace
         public Func<bool> PasteHook;      // returns true if the desktop program handled the paste
         CoreWebView2 core;
         CoreWebView2Environment env;
+        static bool loaderConfigured;
+        internal CoreWebView2Environment BrowserEnvironment { get { return env; } }
+        readonly string entryPage;
         string docFolder;
         bool allowAppNavigation = true;
 
-        public EditorHost()
+        public EditorHost(string entryPage = "index.html")
         {
+            this.entryPage = entryPage;
             View = new WebView2();
             View.Dock = DockStyle.Fill;
             View.DefaultBackgroundColor = Color.White;
@@ -42,15 +46,19 @@ namespace ResearchWorkspace
 
         public bool IsReady { get { return core != null; } }
 
-        public async void Start(string webDir, string lang)
+        public async void Start(string webDir, string lang, CoreWebView2Environment shared = null)
         {
             try
             {
-                CoreWebView2Environment.SetLoaderDllFolderPath(AppPaths.AppDir);
+                if (!loaderConfigured)
+                {
+                    CoreWebView2Environment.SetLoaderDllFolderPath(AppPaths.AppDir);
+                    loaderConfigured = true;
+                }
                 string version = CoreWebView2Environment.GetAvailableBrowserVersionString(null);
                 Log.Write("editor: WebView2 runtime " + version);
                 CoreWebView2EnvironmentOptions opts = new CoreWebView2EnvironmentOptions(null, lang == "en" ? "en-US" : "zh-CN", null, false, null);
-                env = await CoreWebView2Environment.CreateAsync(null, AppPaths.WebViewDataDir, opts);
+                env = shared ?? await CoreWebView2Environment.CreateAsync(null, AppPaths.WebViewDataDir, opts);
                 await View.EnsureCoreWebView2Async(env);
                 core = View.CoreWebView2;
                 CoreWebView2Settings s = core.Settings;
@@ -80,7 +88,7 @@ namespace ResearchWorkspace
                     Action<string> f = Failed; if (f != null) f("process-failed:" + e.ProcessFailedKind);
                 };
                 allowAppNavigation = true;
-                core.Navigate("https://" + AppHost + "/index.html");
+                core.Navigate("https://" + AppHost + "/" + entryPage);
             }
             catch (WebView2RuntimeNotFoundException)
             {
@@ -99,7 +107,7 @@ namespace ResearchWorkspace
         {
             if (core == null) return;
             allowAppNavigation = true;
-            core.Navigate("https://" + AppHost + "/index.html");
+            core.Navigate("https://" + AppHost + "/" + entryPage);
         }
 
         public void SetDocumentFolder(string dir)

@@ -335,7 +335,7 @@ namespace ResearchWorkspace
         {
             // in the order Word's schema wants: ... defaultTabStop, characterSpacingControl, updateFields, footnotePr, compat
             return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:settings " + NS + ">" +
-                "<w:defaultTabStop w:val=\"420\"/><w:characterSpacingControl w:val=\"compressPunctuation\"/>" +
+                "<w:view w:val=\"print\"/><w:defaultTabStop w:val=\"420\"/><w:characterSpacingControl w:val=\"compressPunctuation\"/>" +
                 (AskWordToUpdateFields ? UpdateFieldsOnOpen : "") +
                 (footnoteXml.Count > 0 ? "<w:footnotePr><w:footnote w:id=\"-1\"/><w:footnote w:id=\"0\"/></w:footnotePr>" : "") +
                 (endnoteXml.Count > 0 ? "<w:endnotePr><w:endnote w:id=\"-1\"/><w:endnote w:id=\"0\"/></w:endnotePr>" : "") +

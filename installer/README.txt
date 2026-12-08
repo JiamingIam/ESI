@@ -1,4 +1,4 @@
-ESI - Editor Supporting Information 0.2.15-dev（开发版）安装说明
+ESI - Editor Supporting Information 0.2.19-dev（开发版）安装说明
 =====================================================================
 
 这是什么
@@ -37,6 +37,7 @@ ESI（Editor Supporting Information，原名 Research Workspace）：左边放�
 
 第一次使用
 ----------
+- 反应图上按住 Ctrl + Alt，双击某一结构，选择化合物及本次使用的批次。点击左侧「谱图档案」可在写稿时按结构查找氢谱、碳谱和 LC–MS。右键目录里的结构可在 ChemDraw 原图中选中它。名称下方显示所选结构的分子式、精确质量、分子量、同位素峰和元素分析。原始 FID 目录、积分文件和预览图可拖入测量记录，需要收入 SI 时选择「插入到正文」。
 - 「视图 → 工作区布局」支持专注写作、单屏并排和双屏写作。将 Windows 显示模式设为“扩展”，即可选择工具屏。
 - Visio 图纸（.vsdx、.vsd）和 Origin 图页（.oggu）可以通过文件菜单插入。编辑需要对应的 Windows 桌面版和许可。已用 OriginPro 2024 的 .oggu 和 Visio 的 .vsdx 验证改图后正文和自动 Word 副本都能更新。
 - 在首页打开项目，或选择空白项目、英文 SI 提纲开始写作。已打开文档时可通过“文件”菜单新建。项目文件夹包含正文 .md、自动更新的同名 .docx，
@@ -44,7 +45,7 @@ ESI（Editor Supporting Information，原名 Research Workspace）：左边放�
   点击底部“Word 已同步 · 查看文件位置”可直接在资源管理器中选中本次生成的 Word 文件。
 - 左边点 “Mnova” / “ChemDraw” 把软件放进来；在软件里 Ctrl+C，到右边 Ctrl+V 插入图；也可以把 NMR 数据（fid、实验文件夹、.jdf、.mnova）
   直接拖到文档里。双击图回到左边编辑，改完点 “完成编辑”（或点正文别处）。
-- 从 ChemDraw 粘贴的结构默认占正文宽度的 10%，叠放到谱图时默认占谱图宽度的 10%。右键选择 “自定义…” 可调整。
+- 在「设置 → 图片」可输入 ChemDraw 结构粘贴到正文的默认宽度（5%–100%，可含小数，初始为 10%）。叠放到谱图时默认占谱图宽度的 10%。右键选择 “自定义…” 可调整。
 - 退出 ESI 会先保存工作区，再关闭 ESI 启动的 Mnova 和 ChemDraw。点击 “释放窗口” 可以在 ESI 退出后继续独立使用该工具。
 - 右上角齿轮：样式（正文 / 标题 1-6 的字体、字号、加粗、颜色、对齐、间距）、快捷键（自定义）、化学式（输入时自动上下标）。
 - 导出 → Word：生成 .docx（图是可以再编辑的对象 + 题注 + 目录）。
@@ -72,7 +73,11 @@ app\licenses 里：WebView2 SDK 的许可证（微软）、编辑区用到的开
 Mnova、ChemDraw、Origin、Visio 和 Word 需要各自厂商的软件及许可。
 
 
-ESI - Editor Supporting Information 0.2.15-dev (development build) - installation
+ESI - Editor Supporting Information 0.2.19-dev (development build) - installation
+
+Set the default width of new ChemDraw pastes under Settings → Figures (5–100% of the manuscript width, initially 10%).
+
+Compound archive: hold Ctrl + Alt over a ChemDraw reaction and double-click a structure to link the compound and batch. Select Spectrum archive in the left tool pane to browse structures and add measurements. Right-click a structure card to select it in the original ChemDraw drawing and view the five Analysis fields under the record name. Drop raw data folders, processed files and previews into a measurement. Choose Insert into manuscript to include the selected spectrum in the SI.
 -----------------------------------------------------------------------------------------
 Formerly "Research Workspace". Needs 64-bit Windows 10 (1903+) or 11, .NET Framework 4.8 and the Microsoft Edge
 WebView2 Runtime. Install: unblock the zip (Properties > Unblock), extract it, double-click install.cmd (per user,

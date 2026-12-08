@@ -37,11 +37,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   let changed = await page.evaluate(() => window.rw.outbox.filter(m => m.type === "changed").map(m => m.markdown));
   console.log("after insert, changed x" + changed.length + ":\n" + changed[changed.length - 1]);
   // caption: click at its end, delete the name, type S2-H
-  const cap = await page.evaluate(() => { const ps = Array.from(document.querySelectorAll(".ProseMirror p")).filter(p => p.textContent.indexOf("Figure 1.") === 0); const r = ps[0].getBoundingClientRect(); return { x: r.right - 2, y: r.top + r.height / 2, text: ps[0].textContent }; });
+  const oldName = "jmz-1031-C-h-10";
+  const cap = await page.evaluate(name => {
+    const caption = Array.from(document.querySelectorAll(".ProseMirror p")).find(p => p.textContent.endsWith(name));
+    const r = caption.getBoundingClientRect();
+    return { x: r.right - 2, y: r.top + r.height / 2, text: caption.textContent };
+  }, oldName);
+  ok(cap.text.startsWith("NMR 1."), "a newly inserted Mnova spectrum uses the NMR series");
   console.log("caption paragraph: " + JSON.stringify(cap));
   await page.mouse.click(cap.x, cap.y);
   await page.keyboard.press("End");
-  for (let i = 0; i < 15; i++) await page.keyboard.press("Backspace");
+  for (let i = 0; i < oldName.length; i++) await page.keyboard.press("Backspace");
   await page.keyboard.type("S2-H");
   await sleep(1200);
   changed = await page.evaluate(() => window.rw.outbox.filter(m => m.type === "changed"));

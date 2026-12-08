@@ -60,6 +60,9 @@ for (const [directory, { name, ver, lic }] of [...pkgs.entries()].sort()) {
 fs.mkdirSync(out, { recursive: true });
 for (const file of result.outputFiles) fs.writeFileSync(file.path, file.contents);
 fs.copyFileSync(path.join(here, "src", "index.html"), path.join(out, "index.html"));
+await esbuild.build({entryPoints:[path.join(here,"src","archive-page.js")],bundle:true,minify:true,
+  format:"iife",target:["chrome110"],outfile:path.join(out,"archive.js")});
+fs.copyFileSync(path.join(here,"src","archive.html"),path.join(out,"archive.html"));
 fs.writeFileSync(path.join(here, "THIRD-PARTY-web.md"), lines.join("\n") + "\n");
 fs.writeFileSync(path.join(here, "THIRD-PARTY-LICENSES.txt"), notices.join("\n\n" + "=".repeat(72) + "\n\n") + "\n");
 const sz = (f) => (fs.statSync(path.join(out, f)).size / 1024).toFixed(0) + " KB";

@@ -28,6 +28,19 @@ static class DrawingSyncTest
         while (!ready()) { if (timer.Elapsed.TotalSeconds > 42) throw new Exception("Timeout: " + what); await Task.Delay(100); }
     }
     static void Check(bool ok, string name) { if (!ok) throw new Exception(name); Console.WriteLine("PASS " + name); }
+    static bool DockedOnDisplay(MainForm form, Screen target, AppAdapter app)
+    {
+        var dock = Field<AppDock>(form, "dock");
+        var pin = typeof(AppDock).GetMethod("Find", Private).Invoke(dock, new object[] { app });
+        if (pin == null) return false;
+        var handle = (IntPtr)pin.GetType().GetField("Hwnd").GetValue(pin);
+        RECT frame;
+        if (!Native.IsWindowVisible(handle) || !Native.GetWindowRect(handle, out frame)) return false;
+        var pane = dock.Area.RectangleToScreen(dock.Area.ClientRectangle);
+        return pane.Width > 0 && pane.Height > 0 && Screen.FromHandle(handle).DeviceName == target.DeviceName &&
+            Math.Abs(frame.left - pane.Left) + Math.Abs(frame.top - pane.Top) +
+            Math.Abs(frame.right - pane.Right) + Math.Abs(frame.bottom - pane.Bottom) <= 2;
+    }
     sealed class SaveFocus : IDisposable
     {
         readonly Native.WinEventProc callback;
@@ -138,8 +151,16 @@ static class DrawingSyncTest
     static int Main(string[] args)
     {
         if (args.Length > 0 && args[0].StartsWith("--")) return Program.Main(args);
-        if (args.Length == 0 || !new[] { "Visio", "Origin", "ChemDraw", "Mnova" }.Contains(args[0]))
-        { Console.Error.WriteLine("DrawingSyncTest Visio|Origin|ChemDraw|Mnova [fixture-path] [single|detach]"); return 2; }
+        string layout = args.Length > 2 ? args[2] : "single";
+        if (args.Length == 0 || args.Length > 3 || !new[] { "Visio", "Origin", "ChemDraw", "Mnova" }.Contains(args[0]) ||
+            !new[] { "single", "detach", "dual" }.Contains(layout))
+        { Console.Error.WriteLine("DrawingSyncTest Visio|Origin|ChemDraw|Mnova [fixture-path] [single|detach|dual]"); return 2; }
+        Native.SetProcessDpiAwarenessContext(new IntPtr(-4));
+        if (layout == "dual" && Screen.AllScreens.Length < 2)
+        {
+            Console.Error.WriteLine("NOT RUN: dual-display verification requires two active extended displays.");
+            return 2;
+        }
         string kind = args[0];
         // Origin.ApplicationSI can attach to another open session. Never use it to drive
         // a user's Origin project. This restriction applies only to the automation test.
@@ -167,7 +188,7 @@ static class DrawingSyncTest
         AppPaths.MnovaStateFile = Path.Combine(root, "mnova.txt");
         AppPaths.WebViewDataDir = Path.Combine(root, "WebView2");
         Log.Init("sync"); Settings.Current.Language = "en"; Strings.Apply("en");
-        Native.SetProcessDpiAwarenessContext(new IntPtr(-4)); Native.OleInitialize(IntPtr.Zero);
+        Native.OleInitialize(IntPtr.Zero);
         Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
         string document;
         using (var project = RwProject.Create(Path.Combine(root, "Manuscript.md"))) document = project.DocumentPath;
@@ -182,7 +203,19 @@ static class DrawingSyncTest
                 try
                 {
                     await Wait(() => Field<bool>(form, "editorLoaded"), "editor");
-                    if (args.Length > 2 && args[2] == "detach")
+                    Screen writer = Screen.FromControl(form), target = null;
+                    if (layout == "dual")
+                    {
+                        target = Screen.AllScreens.First(s => s.DeviceName != writer.DeviceName);
+                        Call(form, "SetWorkspaceLayout", "dual", target.DeviceName);
+                        Form tools = Field<Form>(form, "toolWindow");
+                        Check(tools != null && tools.Visible && Screen.FromControl(tools).DeviceName == target.DeviceName &&
+                            Screen.FromControl(form).DeviceName == writer.DeviceName && Field<SplitContainer>(form, "split").Panel1Collapsed,
+                            "writing and tool windows occupy separate displays through the normal layout setting");
+                        Console.WriteLine("Writer {0} {1} ({2} dpi); tools {3} {4} ({5} dpi)", writer.DeviceName, form.Bounds,
+                            Native.GetDpiForWindow(form.Handle), target.DeviceName, tools.Bounds, Native.GetDpiForWindow(tools.Handle));
+                    }
+                    else if (layout == "detach")
                     {
                         var screen = Screen.AllScreens.FirstOrDefault(s => s.DeviceName != Screen.FromControl(form).DeviceName);
                         if (screen == null) Console.WriteLine("Single physical display: placing the second window on the same screen for this test");
@@ -204,6 +237,11 @@ static class DrawingSyncTest
                     string before = figure.PreviewSha1, nativeBefore = figure.NativeSha1;
                     Call(form, "OpenObject", figure.Id, figure.PreviewSrc);
                     await Wait(() => Field<OleObject>(form, "active") != null && !Field<bool>(form, "busy"), "native editing");
+                    if (target != null && (kind == "ChemDraw" || kind == "Mnova"))
+                    {
+                        await Wait(() => DockedOnDisplay(form, target, AppAdapter.ForKind(kind)), kind + " frame on the tool display");
+                        Console.WriteLine("PASS " + kind + " editing frame matches the tool pane on " + target.DeviceName);
+                    }
                     var active = Field<OleObject>(form, "active");
                     if (kind == "Visio")
                     {
@@ -281,6 +319,9 @@ static class DrawingSyncTest
                         Check(preview == "true", "editor displays the current saved figure");
                         await Wait(() => WordMatches(word, figure), "updated Word image and editable object");
                         Check(focus.Changes == 0, kind + " did not take keyboard focus during save and Word synchronization");
+                        if (target != null)
+                            Check(Native.GetForegroundWindow() == form.Handle && Screen.FromControl(form).DeviceName == writer.DeviceName,
+                                "writing window kept the keyboard on its original display");
                     }
                     Check(File.ReadAllText(document).Contains(figure.Id), "saved manuscript and automatic Word copy reference the updated figure");
                     if (kind == "Origin") CheckWordOrigin(word, root);

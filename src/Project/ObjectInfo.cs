@@ -162,14 +162,14 @@ namespace ResearchWorkspace
 
         // The three Markdown lines of a figure (identity line for other editors, the picture, the caption).
         // captionText: already escaped Markdown that follows "**Figure N.**" (the figure's name).
-        public string FigureMarkdown(string captionText = "", int widthPct = 0)
+        public string FigureMarkdown(string captionText = "", double widthPct = 0)
         {
             return FigureBlockMarkdown(widthPct) + "\n\n" + "**" + Caption + ".** " + (captionText ?? "") + "\n";
         }
         // the figure without a caption line (a figure that came from Word: its caption, if any, is Word's paragraph)
-        public string FigureBlockMarkdown(int widthPct = 0)
+        public string FigureBlockMarkdown(double widthPct = 0)
         {
-            return "<!-- rw-object id=" + Id + " kind=" + Kind + (widthPct > 0 ? " width=" + widthPct + "%" : "") + " file=" + NativeLink + " -->\n\n" +
+            return "<!-- rw-object id=" + Id + " kind=" + Kind + (widthPct > 0 ? " width=" + widthPct.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "%" : "") + " file=" + NativeLink + " -->\n\n" +
                    "![" + Caption + " (" + Kind + ")](" + PreviewSrc.Replace(" ", "%20") + " \"rw:" + Id + "\")";
         }
 

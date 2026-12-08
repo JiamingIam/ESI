@@ -171,6 +171,15 @@ namespace ResearchWorkspace
         public bool WindowMaximized = true;
         // the document page's settings (D27): keyboard shortcuts, formatting formulas while typing, the styles of new projects
         public Dictionary<string, object> Editor = new Dictionary<string, object>();
+        public double ChemDrawPasteWidth
+        {
+            get
+            {
+                double width;
+                return double.TryParse(Json.Str(Editor, "chemDrawPasteWidth"), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out width) && width >= 5 && width <= 100 ? width : 10;
+            }
+        }
 
         public static Settings Current = new Settings();
 

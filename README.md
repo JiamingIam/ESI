@@ -5,8 +5,14 @@
 
 Real **Mnova / ChemDraw** on the left, a WYSIWYG **Markdown** document on the right. Every figure is an independent, editable object: Ctrl+C in Mnova / ChemDraw, Ctrl+V in the document; double-click a figure to edit it on the left, and the document follows without saving. Export to Word / PDF (S1, S2… page numbers, header, footnotes, threaded comments) and bring Word's tracked changes and comments back.
 
-> 原名 Research Workspace。当前 Windows 开发版为 0.2.15-dev。
-> Formerly Research Workspace. The current Windows development build is 0.2.15-dev.
+> 原名 Research Workspace。当前 Windows 开发版为 0.2.19-dev。
+> Formerly Research Workspace. The current Windows development build is 0.2.19-dev.
+
+**化合物结构目录**　在正文的 ChemDraw 反应图上按住 `Ctrl + Alt`，双击一个结构，选择编号和本次使用的批次。右键「查看结构档案」可以持续显示选框，也可以手动框选图片或把盐和对离子框在一起。右键已有结构框可重新关联。点击左侧「谱图档案」可在写稿时浏览结构缩略图，或独立导入结构。右键目录里的结构可在 ChemDraw 原图中选中它。名称下方显示所选结构的分子式、精确质量、分子量、同位素峰和元素分析。每批可记录多次 ¹H NMR、¹³C NMR、LC–MS 及自定义测量。把原始数据目录、积分文件和预览图拖入测量记录，选「插入到正文」即可将选定谱图加入 SI。分享整个项目时一并保留 `Compound Archive` 文件夹，里面的 `Index.md` 可直接浏览。
+
+Set the default width of new ChemDraw pastes under Settings → Figures (5–100% of the manuscript width, initially 10%).
+
+**Compound archive**　Hold `Ctrl + Alt` over a ChemDraw scheme and double-click a structure to link its compound and batch. Right-click a drawing to keep the boxes visible or trace a region manually. Select **Spectrum archive** in the left tool pane to browse structures and their measurements. Right-click a structure card to open its selection in the original ChemDraw drawing. The record shows the selected structure’s formula, exact mass, molecular weight, isotope peaks and elemental analysis. Drop complete raw folders, processed spectra and previews into a measurement. Choose **Insert into manuscript** to include a spectrum in the SI. The project's `Compound Archive` folder includes a standalone Markdown index and portable data copies.
 
 **Windows 工作区布局**　在「视图 → 工作区布局」选择「单屏并排」或「专注写作」。连接扩展显示器后，选择「双屏写作」及工具屏。ESI 在文稿窗口保留正文，将 ChemDraw 和 Mnova 的工具区放到选定屏幕。断开该屏幕后会回到单屏并排。
 
@@ -30,7 +36,7 @@ Real **Mnova / ChemDraw** on the left, a WYSIWYG **Markdown** document on the ri
 
 **Personalization**　Right-click a figure or caption to choose or enter its label. Use the arrow beside **Renumber** for one series or to switch off automatic numbering. Under **Settings → Customize**, reorder, remove or add toolbar and context-menu commands. Assign combinations under **Shortcuts**. Layouts and shortcuts are saved across projects.
 
-从 ChemDraw 粘贴的结构默认占正文宽度的 10%，叠放到谱图上时默认占谱图宽度的 10%。右键选择「自定义…」可以调整。退出 ESI 时会先保存项目，再关闭由 ESI 启动的 Mnova 和 ChemDraw。通过「释放窗口」可以继续独立使用任一工具。
+在「设置 → 图片」可输入 ChemDraw 结构粘贴到正文的默认宽度（5%–100%，可含小数，初始为 10%）。叠放到谱图上时默认占谱图宽度的 10%。右键选择「自定义…」可以调整。退出 ESI 时会先保存项目，再关闭由 ESI 启动的 Mnova 和 ChemDraw。通过「释放窗口」可以继续独立使用任一工具。
 
 在 Windows 新建项目后，项目目录同时显示 Markdown、同名 Word 文档及图片、结构和谱图文件夹。保存 Markdown 后，ESI 在后台更新 Word，底部状态栏显示进度。Word 占用文件时，ESI 会稍后重试。若切换项目或退出时文件还被占用，ESI 在同目录生成带 `(ESI)` 后缀的最新版。已有同名 Word 文件或在 Word 中修改过的版本也会保留。手动导出 Word 与 PDF、以及从 Word 导回改动，仍可从菜单使用。
 

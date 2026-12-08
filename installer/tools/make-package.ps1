@@ -20,7 +20,7 @@ if (Test-Path -LiteralPath $stage) {
 }
 $app = Join-Path $stage 'app'
 New-Item -ItemType Directory -Force -Path (Join-Path $app 'web\editor'), (Join-Path $app 'scripts'), (Join-Path $app 'licenses'), (Join-Path $stage 'tools') | Out-Null
-foreach ($f in 'ESI.exe', 'ESI.exe.config', 'ESI.ToolFocus.dll', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll') { Copy-Item (Join-Path $root "bin\$f") $app }
+foreach ($f in 'ESI.exe', 'ESI.exe.config', 'ESI.Analysis.exe', 'ESI.Analysis.exe.config', 'ESI.ToolFocus.dll', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll') { Copy-Item (Join-Path $root "bin\$f") $app }
 Copy-Item (Join-Path $root 'web\editor\*') (Join-Path $app 'web\editor')
 Copy-Item (Join-Path $root 'scripts\rw_mnova.qs') (Join-Path $app 'scripts')
 Copy-Item (Join-Path $root 'installer\tools\markdown-association.ps1') (Join-Path $app 'scripts')
@@ -28,7 +28,7 @@ Copy-Item (Join-Path $root 'web\THIRD-PARTY-web.md') (Join-Path $app 'licenses')
 Copy-Item (Join-Path $root 'web\THIRD-PARTY-LICENSES.txt') (Join-Path $app 'licenses')
 if (Test-Path (Join-Path $root 'third_party\webview2\LICENSE.txt')) { Copy-Item (Join-Path $root 'third_party\webview2\LICENSE.txt') (Join-Path $app 'licenses\WebView2-SDK-LICENSE.txt') }
 foreach ($f in 'install.cmd', 'uninstall.cmd', 'README.txt') { Copy-Item (Join-Path $root "installer\$f") $stage }
-foreach ($f in 'install.ps1', 'uninstall.ps1') { Copy-Item (Join-Path $root "installer\tools\$f") (Join-Path $stage 'tools') }
+foreach ($f in 'install.ps1', 'install-payload.ps1', 'uninstall.ps1') { Copy-Item (Join-Path $root "installer\tools\$f") (Join-Path $stage 'tools') }
 $files = @(Get-ChildItem -LiteralPath $app -File -Recurse | Sort-Object FullName | ForEach-Object {
     [ordered]@{ path = $_.FullName.Substring($app.Length + 1).Replace('\', '/'); sha256 = (Get-FileHash -LiteralPath $_.FullName).Hash }
 })

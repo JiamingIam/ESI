@@ -38,9 +38,19 @@ export function openSettings(host, tab, styleKey) {
   ex.innerHTML = T("chem_examples_html");
   chem.append(el("div", "rw-chem-head", T("chem_head")), auto, el("div", "rw-chem-note", T("chem_auto_note")), ex, el("div", "rw-chem-note", T("chem_button_note")));
   const custom = customizationPanel(host, tab === "custom" ? styleKey : null);
-  const panes = { keys: keys.el, styles: styles.el, chem, custom: custom.el };
+  const figures = el("form","rw-chem-panel");
+  const heading = el("label","rw-chem-head",T("paste_width"));
+  heading.htmlFor = "chem-paste-width";
+  const width = el("input"); width.type = "number"; width.id = heading.htmlFor;
+  width.min = "5"; width.max = "100"; width.step = "any"; width.required = true;
+  const row = el("div","rw-paste-width");
+  const save = el("button","rw-set-tab",T("paste_width_save")); save.type = "submit";
+  row.append(width, el("span", "", "%"), save);
+  figures.append(heading, row, el("p","rw-chem-note",T("paste_width_hint")));
+  figures.onsubmit = e => { e.preventDefault(); if (figures.reportValidity()) host.setPasteWidth(width.valueAsNumber); };
+  const panes = { keys: keys.el, styles: styles.el, chem, figures, custom: custom.el };
   const tabBtns = {};
-  for (const k of ["styles", "custom", "keys", "chem"]) {
+  for (const k of ["styles", "figures", "custom", "keys", "chem"]) {
     const b = el("button", "rw-set-tab", T("set_tab_" + k)); b.type = "button"; b.setAttribute("data-tab", k);
     b.addEventListener("click", () => show(k));
     tabBtns[k] = b; tabs.appendChild(b);
@@ -64,6 +74,7 @@ export function openSettings(host, tab, styleKey) {
     if (state.tab === "styles") styles.refresh();
     if (state.tab === "keys") keys.refresh();
     if (state.tab === "chem") cb.checked = host.formulaTyping();
+    if (state.tab === "figures") width.value = String(host.pasteWidth());
   }
   const esc = (e) => { if (e.key === "Escape" && !document.querySelector(".rw-pop")) { e.preventDefault(); e.stopPropagation(); state.close(); } };
   document.addEventListener("keydown", esc, true);

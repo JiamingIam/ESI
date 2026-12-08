@@ -34,6 +34,11 @@ namespace ResearchWorkspace
         readonly ContextMenuStrip toolsMenu;
         readonly ToolStripMenuItem toolsDone, toolsRelease;
         readonly Dictionary<AppAdapter, Button> tabs = new Dictionary<AppAdapter, Button>();
+        readonly Button archiveTab;
+        readonly ToolStripMenuItem archiveItem;
+        internal bool ArchiveSelected { get; private set; }
+        internal event Action ArchiveRequested;
+        internal event Action ArchiveHidden;
         readonly Dictionary<AppAdapter, ToolStripMenuItem> toolTabs = new Dictionary<AppAdapter, ToolStripMenuItem>();
         readonly List<Pin> pins = new List<Pin>();
         readonly HashSet<IntPtr> movedPanels = new HashSet<IntPtr>();
@@ -98,6 +103,12 @@ namespace ResearchWorkspace
                 toolTabs[app] = pick;
                 toolsMenu.Items.Add(pick);
             }
+            archiveTab = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = new Padding(0, 0, 6, 0), Padding = new Padding(10, 1, 10, 1) };
+            archiveItem = new ToolStripMenuItem();
+            archiveTab.Click += delegate { if (ArchiveRequested != null) ArchiveRequested(); };
+            archiveItem.Click += delegate { if (ArchiveRequested != null) ArchiveRequested(); };
+            tabsPanel.Controls.Add(archiveTab);
+            toolsMenu.Items.Add(archiveItem);
             btnDone = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Enabled = false, Visible = false, Margin = new Padding(6, 0, 0, 0), Padding = new Padding(14, 1, 14, 1) };
             Theme.Flat(btnDone, Theme.Editing, Theme.Text, Color.Transparent, true);
             btnDone.Click += delegate { Action h = DoneClicked; if (h != null) h(); };
@@ -184,6 +195,7 @@ namespace ResearchWorkspace
                 toolTabs[kv.Key].Enabled = kv.Value.Enabled;
             }
             btnDone.Text = Strings.T("dock_done");
+            archiveTab.Text = archiveItem.Text = Strings.Lang == "zh" ? "谱图档案" : "Spectrum archive";
             btnRelease.Text = Strings.T("dock_release");
             toolsDone.Text = btnDone.Text;
             toolsRelease.Text = btnRelease.Text;
@@ -208,28 +220,33 @@ namespace ResearchWorkspace
             statusLabel.Text = editingText;
             foreach (KeyValuePair<AppAdapter, Button> kv in tabs)
             {
-                bool isFront = kv.Key == front && Find(kv.Key) != null;
+                bool isFront = !ArchiveSelected && kv.Key == front && Find(kv.Key) != null;
                 bool pinned = Find(kv.Key) != null;
                 Theme.Flat(kv.Value, isFront ? TabOnBack : Theme.Surface, isFront ? TabOnText : (pinned || kv.Key.Installed ? Theme.Text : Theme.Subtle), isFront ? TabOnBorder : Theme.Border, isFront);
                 toolTabs[kv.Key].Checked = isFront;
             }
-            btnRelease.Enabled = front != null && Find(front) != null;
+            btnRelease.Enabled = !ArchiveSelected && front != null && Find(front) != null;
             btnRelease.Visible = btnRelease.Enabled;
             toolsDone.Enabled = btnDone.Enabled;
             toolsRelease.Enabled = btnRelease.Enabled;
-            placeholder.Visible = pins.Count == 0;
+            archiveItem.Checked = ArchiveSelected;
+            Theme.Flat(archiveTab, ArchiveSelected ? TabOnBack : Theme.Surface, ArchiveSelected ? TabOnText : Theme.Text,
+                ArchiveSelected ? TabOnBorder : Theme.Border, ArchiveSelected);
+            placeholder.Visible = !ArchiveSelected && pins.Count == 0;
             FitHeader();
         }
 
         void FitHeader()
         {
             int available = header.ClientSize.Width - header.Padding.Horizontal;
-            int needed = 0;
+            int needed = ButtonWidth(archiveTab);
             foreach (Button tab in tabs.Values) needed += ButtonWidth(tab);
             if (btnDone.Enabled) needed += ButtonWidth(btnDone);
             if (btnRelease.Enabled) needed += ButtonWidth(btnRelease);
             bool compact = available < needed;
-            tabsPanel.Visible = buttonsPanel.Visible = !compact;
+            foreach (var tab in tabs.Values) tab.Visible = !compact;
+            buttonsPanel.Visible = !compact;
+            tabsPanel.Visible = !compact || available >= ButtonWidth(archiveTab) + btnTools.GetPreferredSize(Size.Empty).Width;
             btnTools.Visible = compact;
             if (compact) btnTools.Width = Math.Max(0, Math.Min(available, btnTools.GetPreferredSize(Size.Empty).Width));
         }
@@ -256,6 +273,9 @@ namespace ResearchWorkspace
         public void ShowApp(AppAdapter app, bool launchIfNeeded) { ShowApp(app, launchIfNeeded, true); }
         public void ShowApp(AppAdapter app, bool launchIfNeeded, bool activate)
         {
+            SelectArchive(false);
+            // A new tool selection supersedes the one saved when opening the archive.
+            foreach (Parked k in restoring) k.WasFront = k.Old.App == app;
             Pin current = Find(app);
             if (current == null && app.IsStarting)
             {
@@ -263,7 +283,9 @@ namespace ResearchWorkspace
                 statusLabel.Text = Strings.F("dock_starting", app.DisplayName);
                 return;
             }
-            IntPtr h = current != null && Native.IsWindow(current.Hwnd) ? current.Hwnd : app.FindMainWindow();
+            var returning = restoring.Find(k => k.Old.App == app && Native.IsWindow(k.Old.Hwnd));
+            IntPtr h = current != null && Native.IsWindow(current.Hwnd) ? current.Hwnd :
+                returning != null ? returning.Old.Hwnd : app.FindMainWindow();
             if (h == IntPtr.Zero && app.IsRunning())
             {
                 // running, but its main window hidden (see FindHiddenMainWindow): show that one instead of starting again
@@ -353,6 +375,13 @@ namespace ResearchWorkspace
             p.Placement.length = Marshal.SizeOf(typeof(Native.WINDOWPLACEMENT));
             Native.GetWindowPlacement(h, ref p.Placement);
             p.Style = new IntPtr(p.Style.ToInt64() & ~Native.WS_MINIMIZE);   // never let go as minimized
+            var returning = restoring.Find(k => k.Old.App == app && k.Old.Hwnd == h);
+            if (returning != null)
+            {
+                p.Style = returning.Old.Style; p.ExStyle = returning.Old.ExStyle;
+                p.Owner = returning.Old.Owner; p.Placement = returning.Old.Placement;
+                restoring.Remove(returning);
+            }
             pins.Add(p);
             WriteGuardFile();
             long oldStyle = Native.GetWindowLongPtr(h, Native.GWL_STYLE).ToInt64();
@@ -722,7 +751,16 @@ namespace ResearchWorkspace
                 Native.SetWindowPos(host.Handle, pin.Hwnd, 0, 0, 0, 0,
                     Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
         }
-        bool OwnerMinimized { get { return paneHidden || owner.WindowState == FormWindowState.Minimized || (owner.IsHandleCreated && Native.IsIconic(owner.Handle)); } }
+        internal void SelectArchive(bool selected)
+        {
+            if (ArchiveSelected == selected) return;
+            ArchiveSelected = selected;
+            if (selected && waitingFor != null) StopWaiting();
+            if (!selected && ArchiveHidden != null) ArchiveHidden();
+            ParkOrUnpark();
+            UpdateState();
+        }
+        bool OwnerMinimized { get { return paneHidden || ArchiveSelected || owner.WindowState == FormWindowState.Minimized || (owner.IsHandleCreated && Native.IsIconic(owner.Handle)); } }
 
         void Tick()
         {

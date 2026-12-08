@@ -57,10 +57,13 @@ if /i "%~2"=="debug" set "CONFIG=/debug:full /optimize- /define:DEBUG"
 set REFS=/r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Core.dll /r:System.IO.Compression.dll /r:System.Xml.dll /r:"%WV%\Microsoft.Web.WebView2.Core.dll" /r:"%WV%\Microsoft.Web.WebView2.WinForms.dll"
 "%CSC%" /nologo /target:winexe /platform:x64 %CONFIG% /codepage:65001 /win32manifest:"%ROOT%src\app.manifest" /win32icon:"%ROOT%src\esi.ico" /resource:"%ROOT%src\esi.ico",ESI.esi.ico /out:"%ROOT%bin\ESI.exe" %REFS% /recurse:"%ROOT%src\*.cs" >> "%LOG%" 2>&1
 if errorlevel 1 goto failed
+"%CSC%" /nologo /target:exe /platform:x64 %CONFIG% /codepage:65001 /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /out:"%ROOT%bin\ESI.Analysis.exe" "%ROOT%native\ChemDrawAnalysisWorker.cs" >> "%LOG%" 2>&1
+if errorlevel 1 goto failed
 copy /y "%WV%\Microsoft.Web.WebView2.Core.dll" "%ROOT%bin\" >> "%LOG%" 2>&1
 copy /y "%WV%\Microsoft.Web.WebView2.WinForms.dll" "%ROOT%bin\" >> "%LOG%" 2>&1
 copy /y "%WV%\WebView2Loader.dll" "%ROOT%bin\" >> "%LOG%" 2>&1
 copy /y "%ROOT%src\ESI.exe.config" "%ROOT%bin\ESI.exe.config" >> "%LOG%" 2>&1
+copy /y "%ROOT%src\ESI.exe.config" "%ROOT%bin\ESI.Analysis.exe.config" >> "%LOG%" 2>&1
 echo build OK >> "%LOG%"
 
 rem ---- 3) start (a development build never makes shortcuts: the Start menu and the desktop belong to the installed ESI).

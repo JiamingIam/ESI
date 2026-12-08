@@ -47,6 +47,7 @@ namespace ResearchWorkspace
             if (closing || leavingProject || busy) return;
             if (mode == "focus" && !FinishActive("writing layout")) return;
             toolsWhileWriting = false;
+            if (mode == "focus") dock.SelectArchive(false);
             Settings.Current.WorkspaceLayout = mode;
             Settings.Current.ToolDisplay = display;
             Settings.Current.Save();
@@ -64,7 +65,7 @@ namespace ResearchWorkspace
                 foreach (Screen screen in Screen.AllScreens)
                     if (screen.DeviceName != editorScreen.DeviceName && screen.DeviceName == Settings.Current.ToolDisplay) target = screen;
             }
-            bool hidden = project == null || (Settings.Current.WorkspaceLayout == "focus" && !toolsWhileWriting);
+            bool hidden = project == null || (Settings.Current.WorkspaceLayout == "focus" && !toolsWhileWriting && !dock.ArchiveSelected);
             PlaceWorkspace(target, hidden);
         }
 
