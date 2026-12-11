@@ -1,4 +1,176 @@
-# ESI Windows 验证记录
+# ESI Windows verification record
+
+The results below identify the release, the tests that ran, and the cases that still require hardware verification. Older entries describe the behavior of that build. [中文记录](#中文)
+
+## 0.2.19-dev Windows release checks
+
+| Area | Method and result |
+| --- | --- |
+| Editing and figure names | The packaged editor passed 612 checks across 13 browser suites covering figure copies, caption numbering, tables, formatting, shortcuts, protection and undo. New Mnova figures received NMR captions. Source-file references survived renaming, saving and reopening. |
+| Compound and NMR archive | A real ChemDraw reaction was pasted into a manuscript. One compound was selected and its Analysis values, first-saved thumbnail and right-click navigation were checked. A processed Mnova spectrum and raw FID data were archived. Reopening preserved the batch, measurements, index and manuscript links. Structure bytes were transferred through a process pipe. |
+| Native figures and Word | Real edits in ChemDraw, Mnova, Visio and Origin appeared in the manuscript and the matching Word file as updated previews and editable objects. An independent Origin session read the changed graph label from the Word object. All 155 Word, project-data and import/export checks passed, including revisions, comments, footnotes, endnotes and PDF. |
+| Installation and removal | A Windows installation-directory lock was reproduced. Tests covered first install, in-place upgrade and fallback when files were busy. Uninstall tests checked the contents of sample manuscripts and FID files placed in the program directory and a subdirectory. Upgrading the test PC from 0.2.18-dev with the release ZIP produced the expected SHA-256 for all 19 program files. |
+| Startup and displays | Tests covered Home, recent files, the English and Chinese toolbars, saved preferences, and focus during Mnova saves in side-by-side and detached layouts. Windows reported one active display in this session. Placement across two physical displays, mixed display scaling and hot-plugging still need an on-device test. |
+
+## 0.2.15-dev OriginPro 2024 and Visio
+
+- **Origin recognition.** The previous build reported an unknown object when importing an `.oggu` graph. This Origin installation registered the graph class in the 32-bit registry view while running `Origin64.exe`. The fix checks both views and identifies the running application.
+- **Origin and Word.** A four-point graph was imported, reopened from ESI and relabeled in OriginPro 2024. The new label appeared in the manuscript preview and in the vector preview in the automatic Word copy. A separate Origin session read the label from the embedded native graph. The object was also opened and edited directly in desktop Word using a test copy.
+- **Visio and ChemDraw.** Using the assembly extracted from the release ZIP, a Visio label and ellipse were edited in a real `.vsdx` and a ChemDraw atom was changed. ESI and Word received the updated previews and editable objects.
+- **Workspace and focus.** Mnova edits were saved with the manuscript focused while Windows foreground events were monitored. Side-by-side and detached-window runs passed. The intermittent focus change seen in the preceding release warrants observation during longer sessions. Writing-only mode, detaching and returning tools, and fallback when the tool display was unavailable passed. Only one display was active. Physical placement, mixed scaling and hot-plugging were pending.
+- **Round trip and package.** All 155 checks in `tests/export/roundtrip.ps1 -WithWord` passed using PowerShell 7, including shapes, notes, revisions, comments, Word Save As and PDF. An earlier Windows PowerShell 5.1 run stalled during a background Save As and its temporary Word instance was closed. The extracted package passed its manifest check. ZIP SHA-256: `815CBF6AABCB6E85403517F14D1EC8A4E5574DCD617E741152D2450653ACB21F`.
+
+## 0.2.14-dev Windows layouts, native edits and Word
+
+- Side-by-side, writing-only, detaching, redocking and single-display fallback were exercised in real Windows application windows. Two-display placement, scaling and hot-plugging were pending.
+- Changing a ChemDraw atom and a Mnova annotation updated the manuscript preview and the embedded previews and native data in Word. Visio text edits and a new ellipse were recovered from the Word object after importing a `.vsdx`. The older `.vsd` format had no separate hardware test.
+- Desktop Word identified all three embedded object types. The desktop Word suite passed 155 checks. Windows reported a brief Mnova focus change in the combined run. Follow-up side-by-side and detached tests did not reproduce it.
+- The Origin graph workflow was present, but the 0.2.14-dev test PC had no runnable Origin installation. The later 0.2.15-dev record documents the OriginPro 2024 test.
+- The archive passed its installation manifest check. `ESI-0.2.14-dev-20261205-win-x64.zip` SHA-256: `653C0042FFDA3D3F6D8F7C3792FC24540478C677F6CFA402B2F1DC7FD640D88E`.
+
+## 0.2.13-dev Windows Home
+
+- Launching with old settings showed a full-window Home page and the old project in the recent list. Its directory still contained only its original Markdown. Returning Home after typing saved the current text. A second launch with a path opened a same-named manuscript in a different directory with a Chinese name. The File menu also returned to Home.
+- Migration, a ten-file limit, case-insensitive deduplication, order, persistence and removing all recent entries were tested. The original files survived removal from history.
+- The extracted build passed WebView2 startup and toolbar tests at 150% scaling. All 92 browser checks passed, including empty lists, keyboard opening, both interface languages and read-only files. The package manifest passed. After upgrading the test PC from 0.2.12-dev, installed hashes matched the package and Windows UI Automation found the visible recent-manuscripts heading after launch through the existing shortcut.
+
+## 0.2.12-dev caption series and customization
+
+- With automatic numbering off, updating only Scheme left the other X placeholders and a manually typed 1a intact. Updating all numbered each series independently. The rename dialog and context menus accepted built-in and custom labels. An image labeled Table kept its own caption beside a real table. Deleting a table removed its custom title. A fresh profile recognized custom labels in shared Markdown.
+- A DOCX containing LC-MS numbering and a pending custom table caption retained the text, series and title association on import. Dragging, hiding, adding and resetting toolbar or context-menu commands was checked at editor widths of 300 and 1100 pixels and after a language change.
+- Fresh WebView2 processes restored command positions, visibility and a shortcut with three modifiers plus a digit from disk in both Debug and packaged builds. Both language toolbars were visible at 150% scaling. The ZIP manifest passed. Four editor test groups passed 57, 56, 89 and 83 checks. Word and project files passed 136.
+
+## 0.2.11-dev caption numbering and data names
+
+- Mixed `schemeX`, `scheme 1a`, `NMRX`, `TableX` and `Figure SX` captions retained separate sequences across save and reopen. Manual labels, prose references, inline code and bold names survived. Clipboard images, Mnova objects and file imports received the expected series. Reordering kept the name with the object and the number with its new position. New tables received editable titles and existing titles were reused.
+- In the packaged WebView2 and a separate Debug build, renaming, dragging and immediately saving preserved the editable file, project structure original and dedicated raw-spectrum copy under the name. Acquisition originals and historical backups kept their bytes. Object-index links resolved from the index directory.
+- DOCX used separate Word SEQ fields and plain text for 1a. Import preserved the caption order, numbers and names. The package manifest and both language toolbars passed checks at 150% scaling, including an editor narrowed to 200 logical pixels. Editor groups passed 57, 56 and 89 checks, with 135 Word and project-file checks.
+
+## 0.2.10-dev opening Markdown from Windows
+
+- The per-user registration scripts were tested in an isolated registry branch. Windows `SHAssocEnumHandlers` listed ESI and the correct executable for `.md`. Registering repeatedly and uninstalling preserved other handlers and the existing default.
+- Explorer opened paths with spaces and Chinese characters. A second `.MD` opened in the original minimized window, restored it, produced the correct companion Word file and closed the forwarding process. Reopening the same manuscript kept unsaved editor state. Switching manuscripts saved the current text. A modal operation prompted the caller to retry later.
+
+## 0.2.9-dev student writing workflow
+
+- Canceling a new blank project returned to Home. Creating an English SI outline through the file dialog produced four sections in Markdown and Word. Home guidance appeared only on Home.
+- After an external Word edit, saving Markdown and clicking the sync status selected the newly generated Word copy in Explorer and preserved the externally edited version. At this version, closing and reopening the app restored the last manuscript in a project, including its title and Word path. Older project-directory entries continued to open. Version 0.2.13-dev introduced the recent-files Home described above.
+- Maximizing, narrowing the editor to 200 logical pixels and restoring it at 150% scaling kept all toolbar buttons and style-menu targets accessible in both languages. The Windows ZIP passed these workflows plus 211 editor checks and 130 document and raw-data checks.
+
+## 0.2.8-dev editor toolbar
+
+In 0.2.7-dev at 175% scaling, the loaded editor overlapped the Windows menu by 56 physical pixels and hid the first formatting row. The new packaged build aligned both the loading view and editor with the menu edge at a zero-pixel gap. Maximized, restored and 200-logical-pixel layouts kept the toolbar visible in both languages. Color, export and settings commands wrapped when necessary. WebView2 pointer input opened the paragraph style menu in all three states. The regression test is `tests/windows/ToolbarLayoutTest.cs`.
+
+## 0.2.7-dev closing tools, structure width and startup
+
+- Process IDs and start times confirmed that ESI closed the Mnova and ChemDraw sessions it started. Independently launched and manually released ChemDraw sessions remained open. A saved Mnova page annotation survived quitting ESI and reopening in a fresh process. Quitting during tool startup closed the session after initialization.
+- New ChemDraw structures defaulted to 10% in the manuscript and on spectra. Visual dimensions, Markdown, Word and reopen were checked. Cold-start docking for Mnova went from about seven seconds to 3–3.4 seconds. Neither tool produced an unsolicited foreground switch during the measured cold-start and save runs. Three switch, minimize, restore and release cycles passed.
+- The Debug build opened a separate Markdown, generated a same-name Word file with matching text and exited. Thirteen editor suites passed 578 checks, plus 127 DOCX checks. The intact package passed integrity verification and a deliberately changed copy of its native component was detected. The packaged component matched the one tested.
+- The test PC ran Windows 11 at 175% scaling, Mnova 15.0 and ChemDraw 26.0. The left pane showed tool startup progress and the right pane showed the editor loading state.
+
+## Docking and spectrum page test plan
+
+| Scenario | Inspection and acceptance condition |
+| --- | --- |
+| Window bounds | Open real objects, resize, maximize, restore and drag the divider. Compare the native window and left pane on screen. The settled difference must stay within two pixels, with tool selection, Finish editing and Release window accessible in a narrow pane. |
+| Spectrum page | Open a real Mnova page in a narrow pane, maximize and shrink it, then set a manual zoom. Fit-page should track available space while the user's manual zoom persists across resizes. Compare peaks, spectrum range and modification state. |
+| Switching and release | Dock both tools, switch tabs, minimize and restore repeatedly, then release one. Check selected tab, native title bars and ownership, and access to other windows. |
+| Save focus | Start with ESI in front, cold-start Mnova, edit and save, then reopen and save again. Monitor Win32 events and sample the foreground. Startup and saves should cause zero unsolicited changes, explicit editing should receive keyboard focus, and reopened data should include the edit. |
+| Debug and package | Open an isolated project in the new build. Check native saves, matching Word files, package integrity, placement code and fit-page behavior. Record outstanding cases with the release. |
+
+### 0.2.6-dev focus and two docked windows
+
+Focus protection covered ESI-initiated Mnova startup and native-object saves. It matched the launched thread and its splash/main windows during startup, and the docked native window during saves. Mouse activation and explicit editing could take focus. Mnova handled its own document and licensing prompts.
+
+On Windows 11 at 175% with Mnova 15.0 and ChemDraw 26.0, starting with ESI in front produced zero unsolicited native foreground events during either cold start, a ChemDraw save, or both Mnova saves. An annotation survived save and reopen. Native bounds matched the pane with zero-pixel error after resizes, maximizing, divider drags and taskbar restores. Three two-tool switch, restore and release cycles passed. Mnova fit-page resized, and manual 100% kept its canvas width.
+
+The editor passed 86 checks including 10%, 23%, 23.5% and 115% overlays, undo, reopening and Word export. Markdown/DOCX passed 127 file-level checks. The debug build generated the expected Word file and exited. Package validation identified a modified focus component and confirmed that the original matched the hardware-tested build.
+
+### 0.2.5-dev startup changes
+
+ESI waited for Mnova initialization before docking, including a second click while its main window existed but its helper was still busy. Showing and positioning the hidden window used one operation. An already active document skipped redundant activation.
+
+On Windows 11 at 175%, resizing, narrow panes, maximizing and taskbar restore produced zero-pixel error in both tools. Three tab-switch, restore and release cycles passed. Mnova fit-page and manual 100% were checked against sample count, peak count and axis bounds. Explicit editing received keyboard focus. A real annotation survived a native save. The Word file suite passed 127 checks. The debug app generated the companion Word and exited. Package verification detected a modified editor file.
+
+Win32 listeners recorded two Mnova foreground events on cold start, with a longest sampled interval of about 23 ms. The two save-and-close switches lasted about 282 ms and 226 ms. Headless Mnova ran scripts but provided no editable docking window. The focus acceptance condition remained open in this release.
+
+### 0.2.4-dev hardware results and open cases
+
+- At 3840 × 2160 and 175% scaling on Windows 11, real ChemDraw 26.0 and Mnova 15.0 objects aligned with the left pane within about 0.10–0.23 seconds and settled with zero-pixel error after resizing, dragging, maximizing or restoring. Narrow-pane controls remained accessible.
+- Mnova opened in native fit-page mode and resized with the pane. Manual 100% held its scale after maximizing. Sample count, peaks, axis bounds and document modification state were checked before and after zoom. Three two-tool switch and restore cycles preserved selection and window ordering. Releasing ChemDraw restored its title bar and owner while Mnova remained docked.
+- With nonactivating Mnova startup, the longest sampled cold-start switch was about 0.64 seconds, about 0.99 seconds total. The longest switches on two saves were about 0.02 and 0.31 seconds. Focus returned to ESI. This release still needed verification of zero unsolicited switches, other Mnova versions, the classic UI and cross-display scaling.
+- The Debug build opened a separate manuscript in WebView2, generated matching Word text and exited. Word passed 127 checks. Mnova script tests covered delayed requests, active-document changes, restoring the ribbon in a narrow pane and punctuation in captions. Package validation detected a modified editor resource.
+
+## 0.2.3-dev acceptance plan
+
+- Enter 10%, 23%, 23.5% and 115% for a structure overlaid on a spectrum. Undo, save and reopen. The visible width relative to the spectrum, decimal value and exported DOCX size should agree.
+- Cold-start ChemDraw and Mnova separately, double-click an object to edit, then finish editing. Monitor real foreground events. ESI should keep focus through startup and saves, explicit editing should route the keyboard to the docked tool, and the native object should reopen with its edits.
+- Create a project, save with Ctrl+S, switch projects or exit immediately. Repeat with Word idle or locking the companion. Check the manuscript, same-name Word, resource directories, latest fallback copy, preservation of reviewer edits and three-way merge baselines after backup rotation. Exercise manual Word and PDF export and Word reimport. Existing projects keep their directory layout. Check the Word status at the bottom of ESI.
+- Run editor and export regressions, debug with a separate profile, review and retest fixes, build the x64 package and verify its manifest in an isolated directory. Record outstanding hardware cases in the release notes.
+
+### Hardware results on December 2, 2026
+
+The browser suite passed 568 checks plus nine formatting-mark-order checks. The Debug app loaded Markdown, generated Word and exited. WebView2 tests covered generating a same-name Word, retrying a released lock, retaining reviewer edits and saving the last change before switching or exiting. Word preserved native spectrum and overlay objects and adjacent bold text.
+
+Desktop Word opened, changed and saved the automatic copy. ESI reimported the changes. All 146 export and round-trip checks passed, including Word PDF. In-place and Save As review copies kept their baselines after snapshot rotation. A concurrent-write rollback kept both Word versions and a separate recovery baseline, including when Word still locked the newly published file. If final synchronization failed, the user could stay in the project, unlock the file and retry.
+
+No ChemDraw focus grab was sampled on cold start or save/close. Both docked tools accepted explicit keyboard editing and saved the intended embedded document. Mnova waited for its startup helper even if the main window was already visible. Mnova focus was still open at that point: the longest cold-start switch was about 1.81 seconds and finishing an edit took focus for about 0.11 seconds. The test recipe was to close Mnova and measure cold start, warm start and save separately. The Windows x64 package passed integrity checks and rejected a corrupted editor-resource copy.
+
+## 0.2.2-dev Windows verification
+
+### Desktop, editor and acquisition data
+
+- The Windows 11 x64 Debug build loaded WebView2, opened an isolated project and exited with no unhandled exceptions. Twelve suites passed 560 checks across objects, formulas, tables, layout, search, comments, notes and Word merge conflicts, including range comments after captioned spectra with overlays and text in an image paragraph. Nine formatting-mark-order checks and 107 chemical-formula cases also passed.
+- On a spectrum, the 30% and 15% options immediately resized a ChemDraw overlay and its frame. Chrome checked undo, redo and output dimensions. WebView2 autosave retained 15% after reopen. Mnova saved and closed the same document after a caption edit. Script cases covered failed activation, identical names, failed saves and changes after saving. The fallback simulation closed only the uniquely matched document it had opened.
+- Real ChemDraw source and PNG locks tested refresh after unlock, short retries during paste, insert and finish-editing, and exact PNG and EMF bytes after reopen. WebView2 declined a copy while the native source was locked, then created an independent editable copy after unlock. Locking Markdown blocked autosave until Ctrl+S after unlock. A real DOCX image import rolled back on a locked manuscript and committed text and image together on retry. Chrome checked prepare, cancel and confirm, undo from the search bar and changing the copy key during a drag.
+- Bruker, Agilent/Varian and JEOL archive tests verified read-only copies, full dataset contents and copying again after parameter or primary-file changes. Raw-data paths containing semicolons survived reopen. Older string records remained readable. Windows PowerShell 5.1 rebuilt and replaced a same-day ZIP. Setup verified the intact package and detected both an executable-only package and a corrupted editor file.
+
+### Word text, notes and editable objects
+
+- Accepting paragraph-mark deletion revisions in body text and table cells preserved the order of standalone formulas and images. The editor decoded WebP to PNG. A tagged object whose preview was replaced in Word retained its original and offered a separate import of the Word image. Older exports without hashes compared preview bytes to avoid duplicates. A fallback DOCX retained native objects after a background Word update failed.
+- Desktop Word 16.0 opened a test export, added footnotes, endnotes, comments and revisions, and saved it for ESI reimport. Note IDs, links, replies, commented hyperlinks and PDF were checked. Newly added notes had short numbers. A real multiline footnote kept paragraphs and internal line breaks across two round trips. Initial hyphens and numbers after line breaks stayed text.
+- Footnotes and endnotes lacking paragraph IDs kept their identities through unrelated edits and Word-generated IDs. Tests before and after Word supplied IDs kept each note and its number. Identical references in different sections or differently formatted neighboring paragraphs remained independent in either import order. Identical adjacent additions were inserted once. Changes to plain text or bold formatting merged together or in stages. Conflicting formatting preserved the local format and reported the conflict.
+- When a changed note lacked an ID and its review copy could not be identified, ESI preserved the original reference and definition and recorded Word's text beside it. Old Markdown, local moves and reimport after reopening were tested. With stable IDs, Word-only edits updated the existing note, and identical reimport reported no change. Browser cases covered local-only changes, matching edits and one conflict for divergent edits.
+- Identical text inserted ahead of a bookmarked reference preserved the locally adjusted note, including a move between differently formatted paragraphs. Comments at a move's source and destination survived. Independent moves of adjacent notes merged. Different destinations for the same note preserved the local reference, marked a conflict and allowed unrelated Word edits. Reimport, a language switch, a reply and save/reopen preserved a single reference and conflict. A newly changed destination produced a new warning.
+- A real ChemDraw Word import matched its OLE data, native file, preview and metadata. An external Markdown save during a multi-object import canceled prepared ChemDraw, Mnova and regular image changes. Synthetic tests covered three-way comparison, file locks, final text-check rollback and recovering a late external save. An old export without native-version metadata preserved the local and Word versions. Repeated imports reused the correct Word copy. Editing the copy locally preserved it and produced one accurate Word copy for reuse. Tests also covered locally moving the copy and undoing before reimport.
+
+### Autosave, recovery and PDF
+
+- WebView2 printed the current project and layout. Another project with identical text, a layout change or a translated table of contents invalidated a stale print request. Autosave tests covered external saves before and during a conflict prompt, valid long filenames and deep backup paths. Backup 31 kept the latest 30 periodic copies plus conflict backups. Changing language during an external-edit check preserved the selected version and backed up the external draft. The contents, page breaks, slash menu, selection and note prompts updated while undo history survived.
+- Where the backup directory was unwritable, ESI still saved atomically and kept periodic/conflict backups beside the manuscript as `.rwbak`. Tests checked writes, restoration and rapid saves. An exclusive `FileShare.None` lock reduced the wait before failure from 29.35 to 1.27 seconds. The original survived and temporary files were cleared. Unlocking allowed a later save or a retry within the same operation.
+- A write between preflight and atomic replacement and a lock immediately afterward still yielded a conflict after only one replacement when the lock was short. A persistent lock kept both versions and allowed undo to be saved. Reopening reported the unconfirmed external draft again, and confirmation archived it before saving the chosen text.
+- A lock after selecting the external draft preserved the choice and marker. Reopening displayed that choice even with the manuscript locked. Unlocking and switching projects wrote it and archived the conflict. New outside edits raised a new conflict. A real watcher prompted about an unsaved undo and could write it back.
+- If an edited choice was saved but archiving was locked, reopening recognized the already saved text after unlock. Restoring an older file from another editor prompted for a new conflict. Backup rotation used UTC last-write times. Backups named under Gregorian, Thai Buddhist, Japanese and Republic of China calendars were tested with changed creation times. Two locales kept the newest 30 periodic backups plus conflict and unrelated files.
+
+### Word images, captions and moves
+
+- Desktop Word Save As after unrelated text edits preserved note and image identities. Tests covered moves, caption changes, deleted neighboring paragraphs, deliberate duplicates, unchanged reimport and genuine Word deletions. For two images sharing an old ID, export recorded occurrence positions. Swaps, a local deletion versus a Word replacement, neighboring order and repeats were checked. Unique anchors allowed text on both sides of an inline image to merge. Ambiguous positions preserved the local layout and reported a conflict. Real Word and WebView2 imports kept both image references and the edited caption.
+- Identical images without `anchorId` kept separate IDs after unrelated changes and after Word supplied anchors. Tests covered added anchors, changed drawing numbers, reimport of anchorless files and adjacent text edits. Separate review copies reusing a drawing number retained their distinct images. Added anchors updated only matching IDs. Matching replacements from both sides set a baseline for the next Word-only update.
+- Replacing a PNG under the same Word drawing ID updated one image. Unchanged reimport preserved the accepted replacement and its local caption, including reimport of the original export. Concurrent replacements preserved the local image and recorded the Word path. A regression reproduced the previous overwrite on the old build.
+- Real DOCX and WebView2 tests kept a locally edited image in place and stored a conflicting Word replacement separately. Repeat import reused it. Unreadable local images kept their references and unchanged local images accepted Word replacements. Export hashed the bytes actually embedded. A locked or changed source path could use an alternative that later imports reused.
+- Pasting a Word image assigned an independent ID to the copy. Pre-existing duplicate IDs preserved local images and reported a conflict. Relative paths with `./` and encoded spaces matched export hashes. Directories occupying proposed filenames were skipped. A Word move plus replacement of a duplicate-ID image kept both local positions, raised the warning only once, and merged unrelated text.
+- Recording each duplicate's paragraph position let text on either side merge independently and preserved a previously imported image later moved locally. Unchanged duplicates beside ChemDraw references stayed in place. A new paragraph before an image and rewritten text on both sides kept their relative order. Chrome drag events used Ctrl at drop time. Holding Ctrl at drop created a copy with a fresh ID. Releasing it before drop moved the original.
+- After re-export, different moves on both sides preserved the local position and warned on first import only. A Word-only move included the local inline caption. Tests covered reorder, insertion and reorder in the same gap, order across merge regions, repeated imports and independent or conflicting moves. Nearby text could be inserted, rewritten, merged or deleted at the destination. Inline descriptions followed their image paragraph, and standalone captions merged as text.
+
+## Word round-trip limits
+
+Markdown is the manuscript format. Merged Word cells import as ordinary cells. Complex wrapping, text boxes, multi-section layouts and changes to headers or page-number styles need additional support. ESI merges the resulting text after revisions are accepted. Individual accept/reject actions and Word's revision history have no ESI representation.
+
+Re-editing native Mnova and ChemDraw objects uses the respective licensed desktop application. The Windows package ships ESI and its runtime components. Installation on Windows 10 and additional PCs still needs repeat testing.
+
+## macOS preview
+
+The offline preview passed Markdown open, edit and download tests in Chrome on Windows with zero external requests. Mac hardware testing and a complete desktop port remain pending. [Preview guide](../mac/README.md)
+
+## Reproducing the checks
+
+- Build the Windows app, close desktop Word, then run `pwsh -NoProfile -Sta -File tests\export\roundtrip.ps1 -WithWord` in PowerShell 7.
+- Browser tests use Node.js, Chrome and `puppeteer-core`. Install `puppeteer-core` under `tests/web` and set `CHROME` to the Chrome executable. Most scripts take the absolute path of `web/editor` followed by an isolated temporary project path. With only the first argument, `pagetest.js` creates its own project.
+- Run `node tests/web/fm27.mjs` for chemical formulas, `node tests/web/mnova-fallback-test.cjs` for simulated Mnova fallback, and `node tests/web/previewtest.js <dist/ESI-macOS-editor-preview.html>` for the offline preview.
+
+---
+
+## 中文
 
 ## 0.2.19-dev Windows 发布回归
 

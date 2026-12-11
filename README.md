@@ -1,96 +1,109 @@
-# ESI - Editor Supporting Information
+# ESI — Editor Supporting Information
 
-左边是你电脑上真实的 **Mnova / ChemDraw**，右边是一份所见即所得的 **Markdown** 文档。
-文档里的每张图都是独立的、可以再编辑的对象：在 Mnova / ChemDraw 里 Ctrl+C，到右边 Ctrl+V 插入；双击图就在左边编辑，改动不用保存就同步到右边。写好后导出 Word / PDF（页码 S1、S2…，页眉，脚注，批注回复），Word 里的修订和批注也能导回。
+ESI is an open-source Windows editor for writing the Supporting Information (SI) that accompanies a research paper. Keep the manuscript in Markdown, edit a spectrum or drawing in its original application, and save a matching Word document for your collaborators. Research files stay on your computer.
 
-Real **Mnova / ChemDraw** on the left, a WYSIWYG **Markdown** document on the right. Every figure is an independent, editable object: Ctrl+C in Mnova / ChemDraw, Ctrl+V in the document; double-click a figure to edit it on the left, and the document follows without saving. Export to Word / PDF (S1, S2… page numbers, header, footnotes, threaded comments) and bring Word's tracked changes and comments back.
+[Download ESI 0.2.19-dev for Windows x64](https://github.com/JiamingIam/ESI/releases/tag/v0.2.19-dev) · [中文说明](#中文)
 
-> 原名 Research Workspace。当前 Windows 开发版为 0.2.19-dev。
-> Formerly Research Workspace. The current Windows development build is 0.2.19-dev.
+## Scientific figures and data
 
-**化合物结构目录**　在正文的 ChemDraw 反应图上按住 `Ctrl + Alt`，双击一个结构，选择编号和本次使用的批次。右键「查看结构档案」可以持续显示选框，也可以手动框选图片或把盐和对离子框在一起。右键已有结构框可重新关联。点击左侧「谱图档案」可在写稿时浏览结构缩略图，或独立导入结构。右键目录里的结构可在 ChemDraw 原图中选中它。名称下方显示所选结构的分子式、精确质量、分子量、同位素峰和元素分析。每批可记录多次 ¹H NMR、¹³C NMR、LC–MS 及自定义测量。把原始数据目录、积分文件和预览图拖入测量记录，选「插入到正文」即可将选定谱图加入 SI。分享整个项目时一并保留 `Compound Archive` 文件夹，里面的 `Index.md` 可直接浏览。
+| Tool or workflow | What you can do in ESI |
+| --- | --- |
+| **Origin** | Import an Origin graph page (`.oggu`), double-click it in the manuscript and edit it in Origin. Finish editing to update the manuscript preview and the editable object in Word. Verified with OriginPro 2024. |
+| **NMR document management** | Keep an entry for each compound and batch in **Spectrum archive**. A starting material can have an archived ¹H NMR spectrum even if it never appears in the SI. Store its raw FID folder, processed Mnova file and preview together. Use **Insert into manuscript** for the spectra you want to publish. |
+| **Visio** | Import a Visio drawing (`.vsdx` or `.vsd`) or paste an editable drawing object. Reopen it from the manuscript, edit the shapes or labels in Visio, and finish editing to update the manuscript and Word. The edit-and-save workflow was verified with `.vsdx`. |
+| **Split-screen workspace** | Under **View → Workspace layout**, choose **Writing only**, **Side by side** or **Two displays**. On one screen, write beside ChemDraw or Mnova. With an extended desktop, keep the manuscript on the main screen and choose the display for the tools. ESI returns to side-by-side view if the tool display is disconnected. |
 
-Set the default width of new ChemDraw pastes under Settings → Figures (5–100% of the manuscript width, initially 10%).
+More features are in development for Windows. Single-screen and detached-window editing were tested on Windows. The release test machine exposed one active display. Layout across two physical monitors, mixed scaling and hot-plugging still need hardware verification. [Verification record](docs/VERIFICATION.md)
 
-**Compound archive**　Hold `Ctrl + Alt` over a ChemDraw scheme and double-click a structure to link its compound and batch. Right-click a drawing to keep the boxes visible or trace a region manually. Select **Spectrum archive** in the left tool pane to browse structures and their measurements. Right-click a structure card to open its selection in the original ChemDraw drawing. The record shows the selected structure’s formula, exact mass, molecular weight, isotope peaks and elemental analysis. Drop complete raw folders, processed spectra and previews into a measurement. Choose **Insert into manuscript** to include a spectrum in the SI. The project's `Compound Archive` folder includes a standalone Markdown index and portable data copies.
+## From a reaction scheme to its spectra
 
-**Windows 工作区布局**　在「视图 → 工作区布局」选择「单屏并排」或「专注写作」。连接扩展显示器后，选择「双屏写作」及工具屏。ESI 在文稿窗口保留正文，将 ChemDraw 和 Mnova 的工具区放到选定屏幕。断开该屏幕后会回到单屏并排。
+1. Copy a scheme from ChemDraw and paste it into the manuscript. Hold **Ctrl + Alt** over the reaction and double-click a compound to link it to its record and batch. Use the figure’s context menu to keep the structure outlines visible or mark a region by hand, including a salt and its counterion together. Right-click an existing region to change its link.
+2. Open **Spectrum archive** in the left pane to import a structure independently or select an existing structure thumbnail. Right-click the card to open that compound in the original ChemDraw scheme. The record shows its formula, exact mass, molecular weight, isotope peaks and elemental analysis.
+3. Add measurements for ¹H NMR, ¹³C NMR, LC–MS or a technique of your choice. Track whether a spectrum has been measured, keep acquisitions from different batches separate, and attach the raw dataset and processed files. The archive’s `Index.md` also works outside ESI.
+4. Double-click a manuscript figure to edit the linked object. For new ChemDraw pastes, set the default width under **Settings → Figures** (5–100% of the manuscript width, initially 10%). A structure overlaid on a spectrum starts at 10% of the spectrum width and can be resized from its context menu. Use **Release window** to keep ChemDraw or Mnova open independently when ESI exits.
 
-**科研绘图**　通过文件菜单插入 Visio 图纸（.vsdx、.vsd）或 Origin 图页（.oggu），也可以粘贴软件提供的可编辑绘图对象。双击正文中的图进入已安装、已授权的桌面软件，修改后点「完成编辑」。项目保留预览和可编辑的 .ole 对象，导入文件时另外保留原文件。已用 OriginPro 2024 的 .oggu 和 Visio 的 .vsdx 验证改图后正文和同名 Word 的同步。
+## Writing, numbering and sharing
 
-**Windows workspace and drawings**　Use **View → Workspace layout** for writing only, side-by-side editing or a tool window on an extended display. Visio drawings and Origin graph pages can be imported through the file menu. Editable clipboard objects use the same project and Word export workflow. Changes to OriginPro 2024 graph pages (.oggu) and Visio drawings (.vsdx) were verified in the manuscript and its automatic Word copy. Testing on two physical displays is pending.
+- **Start a manuscript.** Home offers a blank manuscript, an English SI outline, a file picker and up to ten recent manuscripts with their folders. The × removes a history entry. Use **File → Home** to return. Opening a Markdown file in Explorer takes you directly to the manuscript.
+- **Rename and renumber.** Start a caption paragraph with `SchemeX`, `NMRX` or `TableX` followed by a name. Each series follows manuscript order. Move a figure or use **Renumber** for one series or all of them. Manual labels such as `Scheme 1a` are preserved. Right-click a caption to choose Figure, Scheme, NMR, Table, Chart or your own label. Switch off automatic numbering to keep X placeholders in Markdown and Word until you are ready.
+- **Trace a renamed figure.** In new projects, renaming a caption also renames the editable file and the project data copies dedicated to that figure. Moving a figure changes its number. The object index under `.rw/` links its current caption to the editable object, archived data and historical backups. ESI archives a read-only copy of the raw acquisition data. Acquisition originals and earlier backups keep their original contents.
+- **Choose what to share.** Save the `.md` to update the same-name `.docx` in the background. If Word holds the file open, ESI retries and can write an `(ESI)` copy when you leave the project. Edits saved by a reviewer are preserved. Share the Word file for reading, the Markdown for text or AI-assisted editing, or the entire project folder (including `.rw` and `Compound Archive`) for access to editable figures and source data.
+- **Exchange edits with Word.** Manual Word and PDF export remain available. Word export supports caption fields, SI page numbers, headers, footnotes, endnotes and comment threads. Import a reviewed Word copy to merge the resulting text and comments into Markdown. Direct PDF printing from the editor uses its own layout and omits project headers, page numbers and table-of-contents page numbers. [Word round-trip limits](docs/VERIFICATION.md#word-round-trip-limits)
+- **Customize the editor.** Right-click the toolbar or use **Settings → Customize** to add, hide or reorder toolbar and context-menu commands. Reset one area at a time. Record key combinations under **Shortcuts**. These preferences carry across projects on the same Windows account.
 
-**开始页**　双击 ESI 图标，可以新建空白文稿、从英文 SI 提纲新建，或打开已有文稿。下方按最近打开的顺序列出最多十份文稿，文件夹路径可用来区分同名文件。列表右侧的 × 只移除这条记录。在资源管理器中用 ESI 打开 Markdown 文件会直接进入该文稿。编辑时可从「文件 → 开始页」返回。
+## Installation
 
-**Home**　Launch ESI to create a manuscript, start from an SI outline, browse for a file, or reopen one of your ten most recent manuscripts. Each entry shows its folder. The × removes the history entry. Opening a Markdown file with ESI from Explorer goes directly to that manuscript. Choose **File → Home** to return.
+ESI runs on 64-bit Windows 10 (1903 or later) and Windows 11 with .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. Install and license the desktop applications you want to use for native editing. Markdown writing and automatic DOCX creation work without a separate Markdown editor or Microsoft Word. Desktop Word supports field updates and Word-based PDF export.
 
-**题注编号**　在单独一段写 `schemeX 名称`、`NMRX 名称` 或 `TableX 名称`。ESI 按正文顺序为每一类分别编号。拖动图片后编号会更新，也可以点工具栏的「更新编号」。手写的 `Scheme 1a` 会保留，下一张普通 Scheme 接着排。右键图片可切换题注系列。在新项目中，编辑题注名称会同步更新项目内该图独用的数据文件和副本名称。只移动图片时，文件仍使用原来的名称。
+Download the Windows ZIP from the release page, extract it, and double-click `install.cmd`. The per-user installer creates desktop and Start menu shortcuts and migrates settings from the former **Research Workspace** installation. To make ESI your Markdown editor, choose it for `.md` in **Windows Settings → Apps → Default apps**. [Installation guide](installer/README.txt) · [Offline macOS editor preview](mac/README.md)
 
-**Caption numbers**　Start a paragraph with `SchemeX`, `NMRX` or `TableX` followed by a name. Moving a figure updates its series in document order. **Renumber** updates the whole manuscript immediately. A manual label such as `Scheme 1a` stays in place in the sequence without using a number. Right-click a figure to change its series. Word receives the same numbers as editable sequence fields.
+## Building and testing
 
-项目内的 `.rw/对象清单 Objects.md` 按当前编号和名称列出可编辑文件、原始数据副本及已有历史备份。历史备份保留创建时的内容。
+| Command | Result |
+| --- | --- |
+| `build.cmd` | Builds the C# desktop app and native focus component. The first build downloads the WebView2 SDK and Zig 0.15.2. Set `ESI_ZIG` to an existing Zig executable if needed. Log in `build-logs/build.log`. |
+| `web\build-web.cmd` | Bundles the Milkdown editor from `web/src` into `web/editor` using Node.js and pinned dependencies. Log in `build-logs/build-web.log`. |
+| `make-package.cmd` | Creates the Windows x64 installation ZIP in `dist/`. Log in `build-logs/make-package.log`. |
 
-**选择称呼与更新范围**　右键图片或题注可点选 `Figure X`、`Scheme X`、`NMR X`、`Table X`、`Chart X`，或选「其他…」输入自己的称呼。图片的「改名」窗口也可同时设定题注系列。「更新编号」更新全文，旁边的箭头可以只更新一个系列。想在写完后集中处理，可在同一菜单关闭「编辑时自动编号」。手动模式会把待编号的 X 保留到保存的 Markdown 和 Word 中。
+Use `build.cmd nostart debug` to build with debug symbols. Set `ESI_DEBUG_PROFILE` to the absolute path of a test folder for isolated settings and WebView2 data. Run `pwsh -NoProfile -Sta -File tests/export/roundtrip.ps1` for raw-data and DOCX checks. Add `-WithWord` for desktop Word, revision, comment and PDF checks. The browser tests use Node.js, Puppeteer and Chrome.
 
-**自定义界面**　在工具栏空白处点右键，或打开「设置 → 自定义界面」。选择主工具栏、表格工具栏或一种右键菜单，拖动项目或使用上下箭头重新排列。用减号移出项目，用「添加功能」加回，也可加入「更新 Scheme 编号」等命令。「恢复默认布局」只重置当前所选区域。快捷键可在「设置 → 快捷键」按实际组合录入。这些设置跟随本机的 ESI 用户配置，适用于不同项目。
+Desktop code is in `src/` (C# 5, .NET Framework 4.8), the editor in `web/`, and the Mnova integration in `scripts/rw_mnova.qs`. See `tests/` and `docs/` for tests and results, `installer/` for packaging and `mac/` for the preview. Local build output, SDKs, logs, test projects and packages are kept in `bin/`, `third_party/`, `build-logs/`, `work/` and `dist/`.
 
-**Personalization**　Right-click a figure or caption to choose or enter its label. Use the arrow beside **Renumber** for one series or to switch off automatic numbering. Under **Settings → Customize**, reorder, remove or add toolbar and context-menu commands. Assign combinations under **Shortcuts**. Layouts and shortcuts are saved across projects.
+## License
 
-在「设置 → 图片」可输入 ChemDraw 结构粘贴到正文的默认宽度（5%–100%，可含小数，初始为 10%）。叠放到谱图上时默认占谱图宽度的 10%。右键选择「自定义…」可以调整。退出 ESI 时会先保存项目，再关闭由 ESI 启动的 Mnova 和 ChemDraw。通过「释放窗口」可以继续独立使用任一工具。
+ESI’s original code is MIT-licensed. Third-party components retain their licenses. After downloading the SDK, its license is in `third_party/webview2/LICENSE.txt`. [MIT license](LICENSE) · [Component list](web/THIRD-PARTY-web.md) · [Third-party licenses](web/THIRD-PARTY-LICENSES.txt)
 
-在 Windows 新建项目后，项目目录同时显示 Markdown、同名 Word 文档及图片、结构和谱图文件夹。保存 Markdown 后，ESI 在后台更新 Word，底部状态栏显示进度。Word 占用文件时，ESI 会稍后重试。若切换项目或退出时文件还被占用，ESI 在同目录生成带 `(ESI)` 后缀的最新版。已有同名 Word 文件或在 Word 中修改过的版本也会保留。手动导出 Word 与 PDF、以及从 Word 导回改动，仍可从菜单使用。
+---
 
-On Windows, a new project has a Markdown file, an automatic Word copy with the same name, and folders for pictures, structures and spectra. ESI updates the Word copy in the background after saving Markdown. The status bar shows progress. If Word still holds the file when you switch projects or exit, ESI writes the latest version to a separate `(ESI)` copy in the same folder. ESI also keeps existing and edited Word files. Manual Word and PDF export and Word import remain available in the menu.
+## 中文
 
-Word 往返包含修订、批注、脚注和尾注。编辑区直接打印的 PDF 使用编辑区版式，省略项目页眉、页面编号和目录页码。已知限制与验证范围见 [验证记录](docs/VERIFICATION.md)。
+**ESI（Editor Supporting Information）** 是一款开源 Windows 编辑器，用于撰写科研论文的支持信息（SI）。正文保存为 Markdown，谱图和绘图可以回到原软件继续编辑。保存文稿时，ESI 会在同一目录更新一份 Word 文档，方便发给导师或合作者。研究文件保存在本机。[下载 Windows x64 开发版 0.2.19-dev](https://github.com/JiamingIam/ESI/releases/tag/v0.2.19-dev)
 
-## 需要 / Requirements
+### 科研绘图与数据管理
 
-- Windows 10 / 11 x64（自带 .NET Framework 4.8；WebView2 运行时 Windows 11 自带，Windows 10 若缺，安装程序会提示）
-- Mnova（已验证 14、15）和/或 ChemDraw（已验证 20、26），用你自己的正版授权；导出时用你电脑上的 Word（Microsoft 365）
+| 工具或场景 | 在 ESI 中可以怎么用 |
+| --- | --- |
+| **Origin 绘图** | 导入 Origin 图页（`.oggu`），双击正文里的图，在 Origin 中修改曲线或标注。完成编辑后，正文预览和 Word 中的可编辑对象都会更新。已用 OriginPro 2024 实测。 |
+| **NMR 谱图与文档管理** | 在左侧「谱图档案」按化合物和批次建档。即使某种原料的氢谱不打算放进 SI，也能把原始 FID 目录、处理后的 Mnova 文件和预览图保存在一起。要发表哪张谱，再选「插入到正文」。 |
+| **Visio 绘图** | 导入 Visio 图纸（`.vsdx` 或 `.vsd`），也可以粘贴可编辑的绘图对象。双击正文中的图，在 Visio 里修改形状或文字，完成后同步到正文和 Word。已用 `.vsdx` 实测改图和保存。 |
+| **分屏管理** | 在「视图 → 工作区布局」选择「专注写作」「单屏并排」或「双屏写作」。一块屏幕时可以边写边改图。使用 Windows 扩展桌面时，可以主屏写稿，指定另一块屏幕使用 ChemDraw 或 Mnova。断开工具屏后会回到单屏并排。 |
 
-## 安装 / Install
+更多 Windows 功能正在开发中。单屏并排和工具窗口分离已在 Windows 实测。本次发布测试只能识别一块活动屏幕，双物理屏幕的位置、不同缩放比例和热插拔仍待实机验证。[查看验证记录](docs/VERIFICATION.md#中文)
 
-解压 `ESI-<版本>-<日期>-win-x64.zip`，双击 `install.cmd`（不需要管理员）。会替换已安装的 Research Workspace，设置自动带过来。说明见包里的 `README.txt`。
+### 从反应式找到原始谱图
 
-安装后，在 Windows「设置 → 应用 → 默认应用」搜索 `.md`，选择「ESI - Editor Supporting Information」即可用它双击打开 Markdown。ESI 已经运行时，文件会在当前窗口打开。
+1. 从 ChemDraw 复制反应式并粘贴到正文。在反应图上按住 **Ctrl + Alt**，双击其中一个化合物，关联到对应档案和批次。从图的右键菜单可让结构选框保持可见，也可手动框选，例如把盐和对离子框在一起。右键已有选框可更改关联。
+2. 点击左侧「谱图档案」，可独立导入结构，也可按结构缩略图选中已有化合物。右键卡片可在 ChemDraw 原图中打开并选中该结构。档案里可查看分子式、精确质量、分子量、同位素峰和元素分析。
+3. 为每一批次添加 ¹H NMR、¹³C NMR、LC–MS 或自定义测量，记录是否打过谱，并把原始数据和处理后的文件放在对应记录下。离开 ESI 也可以通过档案里的 `Index.md` 找回文件。
+4. 双击正文中的图即可继续编辑。在「设置 → 图片」可设置新粘贴的 ChemDraw 结构占正文的默认宽度，范围为 5%–100%，初始为 10%。叠加在谱图上的结构默认占谱图宽度的 10%，可右键调整。想在退出 ESI 后继续用 ChemDraw 或 Mnova，可先点「释放窗口」。
 
-## 编译与运行（开发）/ Build and run (development)
+### 写稿、编号与分享
 
-全部在 Windows 上双击 / all by double-click on Windows:
+- **开始写稿。** 首页可以新建空白文稿、使用英文 SI 提纲、打开文件，或从最近十份文稿中按目录找到同名文件。× 用于移除最近记录。「文件 → 开始页」可返回首页。从资源管理器用 ESI 打开 Markdown 会直接进入正文。
+- **改名与编号。** 在独立题注段落写 `SchemeX`、`NMRX` 或 `TableX`，后面接名称。拖动图后，各系列按正文顺序编号。点「更新编号」可更新单个系列或全部系列，手写的 `Scheme 1a` 会保留。右键可选择 Figure、Scheme、NMR、Table、Chart 或自定义称呼。关闭自动编号后，占位符 X 可保留到 Markdown 和 Word 中，定稿时再统一处理。
+- **从题注追溯数据。** 在新项目中，改题注名称会同步更新可编辑文件和该图独用的项目数据副本。仅移动图片时更新编号。`.rw/` 下的对象清单按当前题注列出可编辑图、归档数据和历史备份。ESI 为原始采集数据建立只读副本。采集源文件和已有历史备份保留原始内容。
+- **按用途分享。** 保存 `.md` 时会在后台更新同名 `.docx`。如果 Word 占用文件，ESI 会重试，离开项目时可生成带 `(ESI)` 后缀的最新版，并保留审阅者改过的文件。给别人阅读可发 Word。用 AI 润色文字可发 Markdown。需要让对方改图或查看原始数据，可分享整个项目目录，包括 `.rw` 和 `Compound Archive`。
+- **与 Word 往返。** 仍可手动导出 Word 或 PDF。Word 支持题注编号域、SI 页码、页眉、脚注、尾注和批注回复。从 Word 审阅稿导回时，会把修订后的正文及批注合并到 Markdown。从编辑器直接打印 PDF 时使用编辑区版式，省略项目页眉、页码和目录页码。[查看 Word 往返的已知边界](docs/VERIFICATION.md#word-往返的已知边界)
+- **自定义界面。** 右键工具栏或进入「设置 → 自定义界面」，即可添加、隐藏或调整工具栏和右键菜单的命令顺序，也可只恢复某一区域的默认布局。「设置 → 快捷键」支持录入自己的组合键，同一 Windows 账户下的不同项目共用这些偏好。
 
-| 文件 | 做什么 |
-|---|---|
-| `build.cmd` | 用 Windows 自带的 C# 编译器编译 ESI，用 Zig 编译原生焦点组件。首次构建下载微软官方 WebView2 SDK 和 Zig 0.15.2。日志在 `build-logs\build.log`。 |
-| `web\build-web.cmd` | 打包编辑区网页 `web/src` → `web/editor`（需要 Node.js；组件版本已钉死）；日志 `build-logs\build-web.log` |
-| `make-package.cmd` | 做安装包 `dist\ESI-<版本>-<日期>-win-x64.zip`；日志 `build-logs\make-package.log` |
+### 安装
 
-自动测试在 `tests/`。用 PowerShell 7 运行 `pwsh -NoProfile -Sta -File tests\export\roundtrip.ps1` 测试原始数据归档和 DOCX 读写。添加 `-WithWord` 可用已安装的 Microsoft Word 测试修订、批注和 PDF。编辑器测试使用 Node.js、Puppeteer 和 Chrome，参见 [验证记录](docs/VERIFICATION.md)。
+支持 64 位 Windows 10（1903 及以后）和 Windows 11，需要 .NET Framework 4.8 及 Microsoft Edge WebView2 运行时。需要编辑哪类原生图件，就在本机安装并授权对应的科研软件。写 Markdown 和自动生成 DOCX 无须另装 Markdown 编辑器或 Word。桌面版 Word 可用于更新域和通过 Word 导出 PDF。
 
-`build.cmd nostart debug` 生成含调试符号的版本。运行该版本前可把 `ESI_DEBUG_PROFILE` 环境变量设为测试文件夹绝对路径，使用独立的程序设置和 WebView2 数据。
+从发布页下载 Windows ZIP，全部解压后双击 `install.cmd`。安装按当前用户进行，桌面和开始菜单都会生成快捷方式。旧版 **Research Workspace** 的设置会迁移到 ESI。若要默认用 ESI 打开 `.md`，在 Windows「设置 → 应用 → 默认应用」中选择 ESI。[安装指南](installer/README.txt) · [macOS 离线编辑器预览](mac/README.md#中文)
 
-开发者可把 `ESI_ZIG` 设为本机 Zig 可执行文件的绝对路径。Windows 安装包包含已经构建的焦点组件，用户无需安装编译器。
+### 编译与测试
 
-macOS 可尝试 [离线 Markdown 编辑器预览](mac/README.md)。
+| 命令 | 用途 |
+| --- | --- |
+| `build.cmd` | 编译 C# 桌面程序和原生焦点组件。首次构建下载 WebView2 SDK 与 Zig 0.15.2。已有 Zig 时可用 `ESI_ZIG` 指定可执行文件。日志见 `build-logs/build.log`。 |
+| `web\build-web.cmd` | 使用 Node.js 和已锁定版本的依赖，把 Milkdown 编辑器从 `web/src` 打包到 `web/editor`。日志见 `build-logs/build-web.log`。 |
+| `make-package.cmd` | 在 `dist/` 生成 Windows x64 安装包。日志见 `build-logs/make-package.log`。 |
 
-## 文件夹 / Layout
+`build.cmd nostart debug` 可生成带调试符号的程序。把 `ESI_DEBUG_PROFILE` 设为测试目录的绝对路径，即可隔离设置和 WebView2 数据。`pwsh -NoProfile -Sta -File tests/export/roundtrip.ps1` 检查原始数据归档及 DOCX 读写。加 `-WithWord` 可测试桌面 Word、修订、批注及 PDF。浏览器测试使用 Node.js、Puppeteer 和 Chrome。
 
-| 位置 | 内容 |
-|---|---|
-| `src/` | 桌面程序（C# 5，.NET Framework 4.8） |
-| `web/` | 编辑区网页（Milkdown） |
-| `scripts/rw_mnova.qs` | Mnova 脚本（保存/关闭图、数页数、导入数据） |
-| `docs/` | 验证记录 |
-| `mac/` | 离线编辑器预览的源码及构建脚本 |
-| `tests/` | 自动测试 |
-| `installer/` | 安装包脚本 |
-| `bin/`、`third_party/`、`build-logs/`、`work/`、`dist/` | 编译结果、下载的 SDK、日志、开发用测试项目、安装包（不进版本库） |
+桌面代码位于 `src/`（C# 5、.NET Framework 4.8），编辑器位于 `web/`，Mnova 脚本位于 `scripts/rw_mnova.qs`。`tests/` 和 `docs/` 保存测试与验证记录，`installer/` 是安装脚本，`mac/` 是离线预览。`bin/`、`third_party/`、`build-logs/`、`work/`、`dist/` 分别用于本地构建结果、SDK、日志、测试项目和安装包。
 
-## 数据与隐私 / Data and privacy
+### 许可证
 
-研究数据只保存在你的电脑上；程序不上传任何东西。原始数据只复制、只读，绝不覆盖。
-Research data stays on your computer; nothing is uploaded. Raw data is copied read-only and never overwritten.
-
-## 许可证 / License
-
-ESI 的原创代码采用 [MIT License](LICENSE)。第三方组件保留各自的许可证，详见 `web/THIRD-PARTY-web.md` 和 `web/THIRD-PARTY-LICENSES.txt`。WebView2 SDK 的许可证在下载后位于 `third_party/webview2/LICENSE.txt`。
+ESI 原创代码采用 MIT 许可证。第三方组件沿用各自的许可证。下载 SDK 后，可在 `third_party/webview2/LICENSE.txt` 查看其许可证。[MIT 许可证](LICENSE) · [组件清单](web/THIRD-PARTY-web.md) · [第三方许可证](web/THIRD-PARTY-LICENSES.txt)
