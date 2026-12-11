@@ -2,7 +2,7 @@
 
 ESI is an open-source Windows editor for writing the Supporting Information (SI) that accompanies a research paper. Keep the manuscript in Markdown, edit a spectrum or drawing in its original application, and save a matching Word document for your collaborators. Research files stay on your computer.
 
-[Download ESI 0.2.19-dev for Windows x64](https://github.com/JiamingIam/ESI/releases/tag/v0.2.19-dev) · [中文说明](#中文)
+[Download ESI 0.2.20-dev for Windows x64](https://github.com/JiamingIam/ESI/releases/tag/v0.2.20-dev) · [中文说明](#中文)
 
 ## Scientific figures and data
 
@@ -11,7 +11,7 @@ ESI is an open-source Windows editor for writing the Supporting Information (SI)
 | **Origin** | Import an Origin graph page (`.oggu`), double-click it in the manuscript and edit it in Origin. Finish editing to update the manuscript preview and the editable object in Word. Verified with OriginPro 2024. |
 | **NMR document management** | Keep an entry for each compound and batch in **Spectrum archive**. A starting material can have an archived ¹H NMR spectrum even if it never appears in the SI. Store its raw FID folder, processed Mnova file and preview together. Use **Insert into manuscript** for the spectra you want to publish. |
 | **Visio** | Import a Visio drawing (`.vsdx` or `.vsd`) or paste an editable drawing object. Reopen it from the manuscript, edit the shapes or labels in Visio, and finish editing to update the manuscript and Word. The edit-and-save workflow was verified with `.vsdx`. |
-| **Split-screen workspace** | Under **View → Workspace layout**, choose **Writing only**, **Side by side** or **Two displays**. On one screen, write beside ChemDraw or Mnova. With an extended desktop, keep the manuscript on the main screen and choose the display for the tools. ESI returns to side-by-side view if the tool display is disconnected. |
+| **Split-screen workspace** | In 0.2.20-dev, **View → Workspace layout** lets you put tools on either side, adjust the divider or open a separate tool window. Drag its title bar or borders to move or resize it. On an extended desktop, select a display for each window or swap the two displays. ESI returns to side-by-side view if the tool display is disconnected. |
 
 More features are in development for Windows. Single-screen and detached-window editing were tested on Windows. The release test machine exposed one active display. Layout across two physical monitors, mixed scaling and hot-plugging still need hardware verification. [Verification record](docs/VERIFICATION.md)
 
@@ -57,7 +57,7 @@ ESI’s original code is MIT-licensed. Third-party components retain their licen
 
 ## 中文
 
-**ESI（Editor Supporting Information）** 是一款开源 Windows 编辑器，用于撰写科研论文的支持信息（SI）。正文保存为 Markdown，谱图和绘图可以回到原软件继续编辑。保存文稿时，ESI 会在同一目录更新一份 Word 文档，方便发给导师或合作者。研究文件保存在本机。[下载 Windows x64 开发版 0.2.19-dev](https://github.com/JiamingIam/ESI/releases/tag/v0.2.19-dev)
+**ESI（Editor Supporting Information）** 是一款开源 Windows 编辑器，用于撰写科研论文的支持信息（SI）。正文保存为 Markdown，谱图和绘图可以回到原软件继续编辑。保存文稿时，ESI 会在同一目录更新一份 Word 文档，方便发给导师或合作者。研究文件保存在本机。[下载 Windows x64 开发版 0.2.20-dev](https://github.com/JiamingIam/ESI/releases/tag/v0.2.20-dev)
 
 ### 科研绘图与数据管理
 
@@ -66,7 +66,7 @@ ESI’s original code is MIT-licensed. Third-party components retain their licen
 | **Origin 绘图** | 导入 Origin 图页（`.oggu`），双击正文里的图，在 Origin 中修改曲线或标注。完成编辑后，正文预览和 Word 中的可编辑对象都会更新。已用 OriginPro 2024 实测。 |
 | **NMR 谱图与文档管理** | 在左侧「谱图档案」按化合物和批次建档。即使某种原料的氢谱不打算放进 SI，也能把原始 FID 目录、处理后的 Mnova 文件和预览图保存在一起。要发表哪张谱，再选「插入到正文」。 |
 | **Visio 绘图** | 导入 Visio 图纸（`.vsdx` 或 `.vsd`），也可以粘贴可编辑的绘图对象。双击正文中的图，在 Visio 里修改形状或文字，完成后同步到正文和 Word。已用 `.vsdx` 实测改图和保存。 |
-| **分屏管理** | 在「视图 → 工作区布局」选择「专注写作」「单屏并排」或「双屏写作」。一块屏幕时可以边写边改图。使用 Windows 扩展桌面时，可以主屏写稿，指定另一块屏幕使用 ChemDraw 或 Mnova。断开工具屏后会回到单屏并排。 |
+| **分屏管理** | 在 0.2.20-dev 中，可在「视图 → 工作区布局」选择工具在左或在右，拖动分隔线调整宽度，也可打开独立工具窗口，拖动标题栏移动、拖动边框缩放。使用扩展桌面时，可为正文和工具分别选屏，或一键交换两屏。断开工具屏后会回到单屏并排。 |
 
 更多 Windows 功能正在开发中。单屏并排和工具窗口分离已在 Windows 实测。本次发布测试只能识别一块活动屏幕，双物理屏幕的位置、不同缩放比例和热插拔仍待实机验证。[查看验证记录](docs/VERIFICATION.md#中文)
 

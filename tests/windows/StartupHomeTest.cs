@@ -10,6 +10,9 @@ using ResearchWorkspace;
 
 static class StartupHomeTest
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern IntPtr SendMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+
     const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
     static T Field<T>(MainForm form, string name)
@@ -92,15 +95,59 @@ static class StartupHomeTest
                     Check(!split.Panel1Collapsed && Field<RwProject>(form, "project").DocumentPath == first &&
                         Settings.Current.RecentDocuments.SequenceEqual(new[] { first }), "legacy folder opens its manuscript and becomes one recent entry");
                     var layout = typeof(MainForm).GetMethod("SetWorkspaceLayout", Private);
+                    typeof(MainForm).GetMethod("PopulateLayouts", Private).Invoke(form, null);
+                    var choices = Field<ToolStripMenuItem>(form, "layoutMenu").DropDownItems.OfType<ToolStripMenuItem>();
+                    await editor.View.ExecuteScriptAsync("var beforeSwap = rw.test.view(); beforeSwap.dispatch(beforeSwap.state.tr.insertText('Keep this draft '))");
+                    choices.Single(i => i.Text == Strings.T("workspace_right")).PerformClick();
+                    Check(split.Panel1.Left > split.Panel2.Left && editor.View.RightToLeft == RightToLeft.No,
+                        "right-side tools leave manuscript text and controls in reading order");
+                    Check(await editor.View.ExecuteScriptAsync("rw.test.view().state.doc.textContent.includes('Keep this draft')") == "true",
+                        "a manuscript edit survives swapping the panes");
+                    Settings.Load();
+                    Check(Settings.Current.ToolsOnRight, "split side persists after settings reload");
+                    var toolWidth = split.Panel1.Width;
+                    choices.Single(i => i.Text == Strings.T("workspace_left")).PerformClick();
+                    Check(split.Panel1.Left < split.Panel2.Left && Math.Abs(toolWidth - split.Panel1.Width) <= 1,
+                        "switching sides preserves the tool width");
                     layout.Invoke(form, new object[] { "focus", "" });
                     Check(split.Panel1Collapsed, "writing layout gives the manuscript the full window");
                     layout.Invoke(form, new object[] { "dual", "disconnected-test-display" });
                     Check(!split.Panel1Collapsed, "unavailable tool display falls back to side by side");
-                    typeof(MainForm).GetMethod("PlaceWorkspace", Private).Invoke(form, new object[] { Screen.FromControl(form), false });
+                    var display = Screen.FromControl(form);
+                    layout.Invoke(form, new object[] { "dual", display.DeviceName });
                     var tools = Field<Form>(form, "toolWindow");
                     Check(tools.Visible && split.Panel1Collapsed && Field<AppDock>(form, "dock").FindForm() == tools,
                         "detached tool host owns the dock and leaves the writing window full width");
+                    Check(tools.FormBorderStyle == FormBorderStyle.Sizable && tools.MaximizeBox && tools.MinimizeBox,
+                        "tool window has native resize, maximize and minimize controls");
+                    var area = display.WorkingArea;
+                    tools.SetBounds(area.Left + area.Width / 10, area.Top + area.Height / 10, area.Width / 2, area.Height / 2);
+                    var chosen = tools.Bounds;
+                    int corner = ((chosen.Bottom - 3) << 16) | ((chosen.Right - 3) & 0xffff);
+                    Check(SendMessage(tools.Handle, 0x0084, IntPtr.Zero, new IntPtr(corner)).ToInt32() == 17,
+                        "Windows exposes the bottom-right corner as a native resize handle");
+                    typeof(Form).GetMethod("OnResizeEnd", Private).Invoke(tools, new object[] { EventArgs.Empty });
+                    typeof(MainForm).GetMethod("ApplyWorkspaceLayout", Private).Invoke(form, null);
+                    Check(tools.Bounds == chosen, "refresh preserves a manually positioned and resized tool window");
+                    tools.WindowState = FormWindowState.Maximized;
                     layout.Invoke(form, new object[] { "split", "" });
+                    Settings.Load();
+                    layout.Invoke(form, new object[] { "dual", display.DeviceName });
+                    Check(tools.WindowState == FormWindowState.Maximized, "detaching again restores maximized tools");
+                    tools.WindowState = FormWindowState.Normal;
+                    Check(Math.Abs(tools.Bounds.X - chosen.X) <= 2 && Math.Abs(tools.Bounds.Y - chosen.Y) <= 2 &&
+                        Math.Abs(tools.Width - chosen.Width) <= 2 && Math.Abs(tools.Height - chosen.Height) <= 2,
+                        "unmaximizing restores the chosen tool position and size after settings reload");
+                    var map = typeof(MainForm).GetMethod("BoundsOnScreen", BindingFlags.NonPublic | BindingFlags.Static);
+                    var virtualArea = new System.Drawing.Rectangle(-1920, -200, 1920, 1080);
+                    var mapped = (System.Drawing.Rectangle)map.Invoke(null, new object[] {
+                        new System.Drawing.Rectangle(2500, 2500, 5000, 5000), virtualArea, new System.Drawing.Size(260, 200) });
+                    Check(mapped == new System.Drawing.Rectangle(-1440, 70, 960, 540), "relative placement maps to a smaller display with negative coordinates");
+                    form.WindowState = FormWindowState.Normal;
+                    form.Width = form.MinimumSize.Width;
+                    layout.Invoke(form, new object[] { "split", "" });
+                    Check(split.Panel1.Width >= split.Panel1MinSize && split.Panel2.Width >= split.Panel2MinSize,
+                        "redocking a narrow manuscript restores usable widths for both panes");
                     Check(!tools.Visible && !split.Panel1Collapsed && Field<AppDock>(form, "dock").Parent == split.Panel1,
                         "returning to one screen restores the dock");
                     await editor.View.ExecuteScriptAsync("const v = rw.test.view(); v.dispatch(v.state.tr.insertText('Fresh draft '))");

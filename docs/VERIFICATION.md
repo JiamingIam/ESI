@@ -2,6 +2,13 @@
 
 The results below identify the release, the tests that ran, and the cases that still require hardware verification. Older entries describe the behavior of that build. [中文记录](#中文)
 
+## 0.2.20-dev Windows workspace layout
+
+- In a real ESI window, selecting left or right swapped the tool and manuscript panes, preserved the current draft and tool width, and kept the editor in its normal reading direction. The selection survived a settings reload.
+- The detached tool window exposed a native Windows resize handle. Changing its bounds, refreshing the layout, maximizing it, redocking, detaching again and restoring it retained the chosen normal size and position. Redocking from a narrow manuscript left both panes usable.
+- On one physical display, ChemDraw and Mnova were each tested in two workflows: resizing a detached tool window and swapping panes during an active edit. The native frame matched the tool pane, the manuscript loaded the edited preview, and the automatic DOCX contained matching preview and editable-object bytes. Windows reported no foreground takeover by the corresponding scientific application during the measured saves.
+- A missing tool display fell back to the split view. A geometry test covered a display with a negative origin. Placement on two or three physical displays, mixed display scaling, and unplugging and reconnecting during an edit still require hardware verification.
+
 ## 0.2.19-dev Windows release checks
 
 | Area | Method and result |
@@ -171,6 +178,13 @@ The offline preview passed Markdown open, edit and download tests in Chrome on W
 ---
 
 ## 中文
+
+## 0.2.20-dev Windows 工作区布局
+
+- 在实际 ESI 窗口选择工具在左或在右，确认换边后保留当前正文、阅读方向和工具宽度。重读设置后仍保留选定的左右顺序。
+- Windows 将独立工具窗的右下角识别为可拖动的缩放边框。调整尺寸后刷新布局、最大化、收回、重新分离并还原，均保留所选的正常位置和尺寸。正文窗口收窄后再收回工具，两个窗格均可使用。
+- 在一块物理屏幕上分别用 ChemDraw 和 Mnova 实测两种流程：缩放独立工具窗，以及在原生图件编辑过程中交换左右窗格。原生窗口边界贴合工具区，正文显示修改后的图。自动生成的 DOCX 中，预览和可编辑对象的内容均与新图一致。两款软件在相应的保存测试中均未抢占前台。
+- 工具屏不可用时回退至单屏并排，坐标测试覆盖了位于主屏左侧的负坐标屏幕。两块或三块物理屏幕之间的实际摆放、不同缩放比例，以及改图过程中拔插重连，仍待实机验证。
 
 ## 0.2.19-dev Windows 发布回归
 

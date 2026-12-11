@@ -760,7 +760,15 @@ namespace ResearchWorkspace
             ParkOrUnpark();
             UpdateState();
         }
-        bool OwnerMinimized { get { return paneHidden || ArchiveSelected || owner.WindowState == FormWindowState.Minimized || (owner.IsHandleCreated && Native.IsIconic(owner.Handle)); } }
+        bool OwnerMinimized
+        {
+            get
+            {
+                Form host = FindForm();
+                return paneHidden || ArchiveSelected || (host != null && host != owner && host.WindowState == FormWindowState.Minimized) ||
+                    owner.WindowState == FormWindowState.Minimized || (owner.IsHandleCreated && Native.IsIconic(owner.Handle));
+            }
+        }
 
         void Tick()
         {

@@ -14,7 +14,7 @@ namespace ResearchWorkspace
 {
     public static class Program
     {
-        public const string Version = "0.2.19-dev (M2)";
+        public const string Version = "0.2.20-dev (M2)";
         // the name (Jenny 2026-11-16: "软件的名称改一下，Editor Supporting Information，用这个名称，简称ESI")
         public const string ProductName = "Editor Supporting Information";
         public const string ShortName = "ESI";

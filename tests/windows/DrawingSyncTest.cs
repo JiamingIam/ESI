@@ -153,8 +153,8 @@ static class DrawingSyncTest
         if (args.Length > 0 && args[0].StartsWith("--")) return Program.Main(args);
         string layout = args.Length > 2 ? args[2] : "single";
         if (args.Length == 0 || args.Length > 3 || !new[] { "Visio", "Origin", "ChemDraw", "Mnova" }.Contains(args[0]) ||
-            !new[] { "single", "detach", "dual" }.Contains(layout))
-        { Console.Error.WriteLine("DrawingSyncTest Visio|Origin|ChemDraw|Mnova [fixture-path] [single|detach|dual]"); return 2; }
+            !new[] { "single", "right", "detach", "dual" }.Contains(layout))
+        { Console.Error.WriteLine("DrawingSyncTest Visio|Origin|ChemDraw|Mnova [fixture-path] [single|right|detach|dual]"); return 2; }
         Native.SetProcessDpiAwarenessContext(new IntPtr(-4));
         if (layout == "dual" && Screen.AllScreens.Length < 2)
         {
@@ -212,6 +212,20 @@ static class DrawingSyncTest
                         Check(tools != null && tools.Visible && Screen.FromControl(tools).DeviceName == target.DeviceName &&
                             Screen.FromControl(form).DeviceName == writer.DeviceName && Field<SplitContainer>(form, "split").Panel1Collapsed,
                             "writing and tool windows occupy separate displays through the normal layout setting");
+                        Call(form, "MoveManuscript", target, true);
+                        Check(Screen.FromControl(form).DeviceName == target.DeviceName && Screen.FromControl(tools).DeviceName == writer.DeviceName,
+                            "swap moves manuscript and tools to each other's display");
+                        Call(form, "MoveManuscript", writer, true);
+                        var third = Screen.AllScreens.FirstOrDefault(s => s.DeviceName != writer.DeviceName && s.DeviceName != target.DeviceName);
+                        if (third != null)
+                        {
+                            Call(form, "SetWorkspaceLayout", "dual", third.DeviceName);
+                            Check(Screen.FromControl(tools).DeviceName == third.DeviceName && Screen.FromControl(form).DeviceName == writer.DeviceName,
+                                "tools can use a third display independently");
+                            Call(form, "SetWorkspaceLayout", "dual", target.DeviceName);
+                        }
+                        Check(Screen.FromControl(form).DeviceName == writer.DeviceName && Screen.FromControl(tools).DeviceName == target.DeviceName,
+                            "returning from the display swap restores the requested layout");
                         Console.WriteLine("Writer {0} {1} ({2} dpi); tools {3} {4} ({5} dpi)", writer.DeviceName, form.Bounds,
                             Native.GetDpiForWindow(form.Handle), target.DeviceName, tools.Bounds, Native.GetDpiForWindow(tools.Handle));
                     }
@@ -219,7 +233,7 @@ static class DrawingSyncTest
                     {
                         var screen = Screen.AllScreens.FirstOrDefault(s => s.DeviceName != Screen.FromControl(form).DeviceName);
                         if (screen == null) Console.WriteLine("Single physical display: placing the second window on the same screen for this test");
-                        Call(form, "PlaceWorkspace", screen ?? Screen.FromControl(form), false);
+                        Call(form, "SetWorkspaceLayout", "dual", (screen ?? Screen.FromControl(form)).DeviceName);
                         if (screen == null)
                         {
                             var area = Screen.FromControl(form).WorkingArea;
@@ -237,6 +251,22 @@ static class DrawingSyncTest
                     string before = figure.PreviewSha1, nativeBefore = figure.NativeSha1;
                     Call(form, "OpenObject", figure.Id, figure.PreviewSrc);
                     await Wait(() => Field<OleObject>(form, "active") != null && !Field<bool>(form, "busy"), "native editing");
+                    if (layout == "right" && (kind == "ChemDraw" || kind == "Mnova"))
+                    {
+                        var split = Field<SplitContainer>(form, "split");
+                        var objectBeforeSwap = Field<OleObject>(form, "active");
+                        Call(form, "SetWorkspaceLayout", "split", "right");
+                        await Wait(() => split.Panel1.Left > split.Panel2.Left &&
+                            DockedOnDisplay(form, writer, AppAdapter.ForKind(kind)), "active native frame moves to the right pane");
+                        Check(Field<OleObject>(form, "active") == objectBeforeSwap, "switching sides keeps the same open native object");
+                    }
+                    if (layout == "detach" && (kind == "ChemDraw" || kind == "Mnova"))
+                    {
+                        var tools = Field<Form>(form, "toolWindow");
+                        tools.SetBounds(tools.Left + 10, tools.Top + 10, tools.Width - 60, tools.Height - 50);
+                        await Wait(() => DockedOnDisplay(form, Screen.FromControl(tools), AppAdapter.ForKind(kind)), "native frame follows the resized tool pane");
+                        Console.WriteLine("PASS resized detached native frame matches the tool pane");
+                    }
                     if (target != null && (kind == "ChemDraw" || kind == "Mnova"))
                     {
                         await Wait(() => DockedOnDisplay(form, target, AppAdapter.ForKind(kind)), kind + " frame on the tool display");

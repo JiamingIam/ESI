@@ -166,7 +166,10 @@ namespace ResearchWorkspace
         }
         public string Language = "auto";      // auto | zh | en
         public string WorkspaceLayout = "split", ToolDisplay = "";
-        public double SplitRatio = 0.55;      // share of the width given to the left (app) side
+        public double SplitRatio = 0.55;      // share of the width given to the tools
+        public bool ToolsOnRight, ToolMaximized;
+        // Normal tool bounds in ten-thousandths of the monitor work area.
+        public System.Drawing.Rectangle ToolPlacement;
         public int WindowX, WindowY, WindowW, WindowH;
         public bool WindowMaximized = true;
         // the document page's settings (D27): keyboard shortcuts, formatting formulas while typing, the styles of new projects
@@ -213,7 +216,10 @@ namespace ResearchWorkspace
                 string layout = Json.Str(d, "workspaceLayout");
                 if (layout == "focus" || layout == "dual") s.WorkspaceLayout = layout;
                 s.ToolDisplay = Json.Str(d, "toolDisplay");
-                double r; if (double.TryParse(Json.Str(d, "splitRatio"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out r) && r > 0.15 && r < 0.85) s.SplitRatio = r;
+                s.ToolsOnRight = Json.Str(d, "toolsOnRight") == "True";
+                s.ToolMaximized = Json.Str(d, "toolMaximized") == "True";
+                s.ToolPlacement = new System.Drawing.Rectangle(Json.Int(d, "toolX"), Json.Int(d, "toolY"), Json.Int(d, "toolW"), Json.Int(d, "toolH"));
+                double r; if (double.TryParse(Json.Str(d, "splitRatio"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out r) && r > 0 && r < 1) s.SplitRatio = r;
                 s.WindowX = Json.Int(d, "windowX"); s.WindowY = Json.Int(d, "windowY"); s.WindowW = Json.Int(d, "windowW"); s.WindowH = Json.Int(d, "windowH");
                 s.WindowMaximized = Json.Str(d, "windowMaximized") != "False";
                 object eo; Dictionary<string, object> ed = d.TryGetValue("editor", out eo) ? eo as Dictionary<string, object> : null;
@@ -230,6 +236,8 @@ namespace ResearchWorkspace
                 Dictionary<string, object> d = new Dictionary<string, object>();
                 d["lastProject"] = LastProject; d["recentDocuments"] = RecentDocuments; d["language"] = Language;
                 d["workspaceLayout"] = WorkspaceLayout; d["toolDisplay"] = ToolDisplay;
+                d["toolsOnRight"] = ToolsOnRight.ToString(); d["toolMaximized"] = ToolMaximized.ToString();
+                d["toolX"] = ToolPlacement.X; d["toolY"] = ToolPlacement.Y; d["toolW"] = ToolPlacement.Width; d["toolH"] = ToolPlacement.Height;
                 d["splitRatio"] = SplitRatio.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
                 d["windowX"] = WindowX; d["windowY"] = WindowY; d["windowW"] = WindowW; d["windowH"] = WindowH; d["windowMaximized"] = WindowMaximized.ToString();
                 if (Editor != null && Editor.Count > 0) d["editor"] = Editor;

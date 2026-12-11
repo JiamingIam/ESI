@@ -86,7 +86,7 @@ namespace ResearchWorkspace
             }
             catch { }
 
-            dock = new AppDock(this);
+            dock = new AppDock(this) { RightToLeft = RightToLeft.No };
             dock.DoneClicked += delegate { FinishWhenFree("done button", 0); };
             dock.DockedAppsChanged += ApplySplit;
             dock.ArchiveRequested += delegate { ShowArchiveTool(null); };
@@ -150,8 +150,10 @@ namespace ResearchWorkspace
             MainMenuStrip = menu;
 
             split = new SplitContainer { Dock = DockStyle.Fill, SplitterWidth = Math.Max(6, (int)Native.GetDpiForSystem() * 6 / 96), BackColor = Color.FromArgb(214, 218, 225) };
+            split.Panel1.RightToLeft = split.Panel2.RightToLeft = RightToLeft.No;
+            split.RightToLeft = Settings.Current.ToolsOnRight ? RightToLeft.Yes : RightToLeft.No;
             split.Panel1.Controls.Add(dock);
-            Panel right = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+            Panel right = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, RightToLeft = RightToLeft.No };
             editorStartup = new Label
             {
                 Dock = DockStyle.Fill, BackColor = Color.White, ForeColor = Theme.Subtle,
@@ -193,7 +195,7 @@ namespace ResearchWorkspace
             Shown += delegate { ApplySplit(); };
             Shown += delegate { ApplyWorkspaceLayout(); };
             Move += delegate {
-                if (Visible && !closing && workspaceDisplay != Screen.FromControl(this).DeviceName) ApplyWorkspaceLayout();
+                if (Visible && !arrangingWorkspace && !closing && WindowState != FormWindowState.Minimized && workspaceDisplay != Screen.FromControl(this).DeviceName) ApplyWorkspaceLayout();
             };
             Move += delegate { if (WindowState == FormWindowState.Normal) lastNormalBounds = Bounds; dock.Reposition(false); };
             Resize += delegate
@@ -223,7 +225,7 @@ namespace ResearchWorkspace
                 int left = (dock.HasDockedMnova ? 260 : 130) * dpi / 96;
                 int right = 200 * dpi / 96;
                 int minimumWidth = left + right + split.SplitterWidth;
-                Size minimum = SizeFromClientSize(new Size(minimumWidth, 285 * dpi / 96));
+                Size minimum = SizeFromClientSize(new Size(split.Panel1Collapsed ? right : minimumWidth, 285 * dpi / 96));
                 if (MinimumSize != minimum) MinimumSize = minimum;
                 if (split.Panel1Collapsed || split.Width < minimumWidth) return;
                 if (split.Panel1MinSize > left) split.Panel1MinSize = left;

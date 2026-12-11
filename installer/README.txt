@@ -1,4 +1,4 @@
-ESI - Editor Supporting Information 0.2.19-dev
+ESI - Editor Supporting Information 0.2.20-dev
 Windows installation and first use
 ==================================
 
@@ -21,7 +21,7 @@ Write and share your first manuscript
 - Use the left pane to open ChemDraw or Mnova. Copy a native figure and paste it into the manuscript. You can also drag an NMR acquisition folder, fid, .jdf or .mnova file into the editor. Double-click an editable figure to work on it, then choose Finish editing to refresh the manuscript and Word.
 - Hold Ctrl + Alt over a ChemDraw reaction and double-click a compound to link it to its record and batch. In Spectrum archive, right-click the structure card to select it in the source drawing. The record shows formula, exact mass, molecular weight, isotope peaks and elemental analysis. Attach raw FID folders, processed files and previews to measurements such as ¹H NMR or ¹³C NMR. Use Insert into manuscript for the spectra you want to include in the SI.
 - Import an Origin graph page (.oggu) or a Visio drawing (.vsdx or .vsd) from the file menu. Editing in OriginPro 2024 and Visio was verified with .oggu and .vsdx, including updates to the manuscript and the matching Word file.
-- Use View → Workspace layout for Writing only, Side by side or Two displays. With Windows displays set to Extend, choose which display holds the tools. Single-screen and detached-window saves were tested. Two physical monitors, mixed scaling and hot-plugging still need hardware verification.
+- Under View → Workspace layout, place tools on the left or right and drag the divider to change their width. Choose Separate tool window to drag, resize or maximize it like a Windows window. On an extended desktop, choose the manuscript and tool displays separately or swap them. Closing the tool window redocks it. Placement across physical monitors, mixed scaling and hot-plugging still need hardware verification.
 - Under Settings → Figures, set the default width for new ChemDraw pastes (5–100% of the manuscript width, initially 10%). Overlays start at 10% of the spectrum width. Right-click an overlay to enter a custom size.
 - Use Settings to adjust styles, shortcuts and chemical subscripts and superscripts. Page setup controls paper size, orientation, margins, page numbering and headers. Insert footnotes from the Insert menu. Manual Word and PDF export remain available.
 - When ESI exits, it saves the workspace and closes ChemDraw and Mnova sessions it started. Choose Release window before exiting to keep a tool open independently. More Windows features are in development.
@@ -35,7 +35,7 @@ Run uninstall.cmd or choose ESI in Windows Settings → Apps to uninstall. Proje
 =====================================================================
 
 中文
-ESI - Editor Supporting Information 0.2.19-dev Windows 安装与入门
+ESI - Editor Supporting Information 0.2.20-dev Windows 安装与入门
 =====================================================================
 
 运行环境
@@ -57,7 +57,7 @@ ESI 可以独立撰写 Markdown 并生成 Word 文档。要编辑某类原生对
 - 从左窗格打开 ChemDraw 或 Mnova。复制原生图件后粘贴到正文，也可把 NMR 采集目录、fid、.jdf 或 .mnova 文件拖入编辑器。双击可编辑图件继续改图，点「完成编辑」即可更新正文和 Word。
 - 在 ChemDraw 反应图上按住 Ctrl + Alt，双击化合物并关联到档案和批次。在「谱图档案」内右键结构卡片，可在原图选中该结构。名称下方显示分子式、精确质量、分子量、同位素峰和元素分析。可在氢谱、碳谱等测量记录中添加原始 FID 目录、处理文件和预览图。需要在 SI 中展示的谱图，再点「插入到正文」。
 - 可从文件菜单导入 Origin 图页（.oggu）或 Visio 图纸（.vsdx 或 .vsd）。已用 OriginPro 2024 的 .oggu 和 Visio 的 .vsdx 验证，改图后正文和同名 Word 都会更新。
-- 从「视图 → 工作区布局」选择「专注写作」「单屏并排」或「双屏写作」。Windows 显示器设为「扩展」后，可指定工具屏。单屏与工具窗口分离时的保存行为已实测。两块物理屏幕之间的位置、不同缩放比例和热插拔仍待实机验证。
+- 从「视图 → 工作区布局」选择工具在左或工具在右，拖动分隔线即可调整宽度。选择「独立工具窗口」后可拖动标题栏移动，拖动边框缩放，也可最大化。使用扩展桌面时，可分别指定正文屏和工具屏，或交换两屏。关闭工具窗口会收回并排布局。跨物理屏幕、不同缩放比例与热插拔仍待实机验证。
 - 在「设置 → 图片」输入新粘贴 ChemDraw 结构占正文的默认宽度，范围为 5%–100%，初始为 10%。叠加结构初始占谱图宽度的 10%，右键可输入自定义比例。
 - 在「设置」中调整样式、快捷键或化学式上下标。「页面设置」可调整纸张、方向、页边距、页码和页眉。「插入」菜单可添加脚注。也可手动导出 Word 或 PDF。
 - 退出 ESI 时会保存工作区，关闭由 ESI 启动的 ChemDraw 和 Mnova。如果希望工具继续独立运行，可先点「释放窗口」。Windows 版的更多功能正在开发中。
